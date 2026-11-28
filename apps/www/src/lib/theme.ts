@@ -1,0 +1,44 @@
+import { createEffect, createSignal } from "solid-js"
+
+import { themes } from "../../registry/registry-themes"
+
+export type Mode = "light" | "dark"
+export const baseColors = themes.map((t) => t.name.replace(/^theme-/, ""))
+
+const stored = (key: string) => {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+const [mode, setMode] = createSignal<Mode>(
+  document.documentElement.classList.contains("dark") ? "dark" : "light"
+)
+const [baseColor, setBaseColor] = createSignal(stored("solark-color") ?? "neutral")
+
+createEffect(() => {
+  const m = mode()
+  document.documentElement.classList.toggle("dark", m === "dark")
+  try {
+    localStorage.setItem("solark-mode", m)
+  } catch {}
+})
+
+// Apply the chosen base colour by setting the same CSS variables a theme item adds.
+createEffect(() => {
+  const theme = themes.find((t) => t.name === `theme-${baseColor()}`)
+  const vars = theme?.cssVars?.[mode()] ?? {}
+  const root = document.documentElement.style
+  for (const [k, v] of Object.entries(vars)) root.setProperty(`--${k}`, v)
+  try {
+    localStorage.setItem("solark-color", baseColor())
+  } catch {}
+})
+
+export { mode, setMode, baseColor, setBaseColor }
+
+export function themeSwatch(color: string, key = "primary", m: Mode = "light") {
+  return themes.find((t) => t.name === `theme-${color}`)?.cssVars?.[m]?.[key] ?? "#000"
+}

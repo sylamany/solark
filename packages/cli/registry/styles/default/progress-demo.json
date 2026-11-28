@@ -1,0 +1,16 @@
+{
+  "$schema": "https://solark.local/schema/registry-item.json",
+  "name": "progress-demo",
+  "type": "registry:example",
+  "description": "An example of progress.",
+  "registryDependencies": [
+    "progress"
+  ],
+  "files": [
+    {
+      "path": "registry/default/examples/progress-demo.tsx",
+      "type": "registry:example",
+      "content": "import { createSignal, onCleanup, onMount } from \"solid-js\"\n\nimport { Progress } from \"@/registry/default/ui/progress\"\n\nexport default function ProgressDemo() {\n  const [value, setValue] = createSignal(0)\n  onMount(() => {\n    // Fill in uneven steps, hold at 100% for a beat, then start over.\n    const timer = setInterval(\n      () => setValue((v) => (v >= 100 ? 0 : Math.min(100, v + 8 + Math.round(Math.random() * 17)))),\n      700\n    )\n    onCleanup(() => clearInterval(timer))\n  })\n  return (\n    <div class=\"w-[60%] space-y-2\">\n      <div class=\"flex justify-between text-sm\">\n        <span class=\"font-medium\">Uploading…</span>\n        <span class=\"text-muted-foreground tabular-nums\">{value()}%</span>\n      </div>\n      <Progress value={value()} />\n    </div>\n  )\n}\n"
+    }
+  ]
+}

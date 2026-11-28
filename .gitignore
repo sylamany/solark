@@ -1,0 +1,6 @@
+node_modules
+dist
+bin
+fixtures/.tmp
+packages/cli/dist
+shots

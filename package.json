@@ -1,0 +1,27 @@
+{
+  "name": "solark-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "solark: a shadcn-style component registry and CLI for SolidJS, built on Ark UI.",
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "bun run --cwd apps/www dev",
+    "build": "bun run build:registry && bun run build:cli && bun run build:www && bun run build:app",
+    "build:app": "bun build --compile scripts/serve.ts --outfile bin/solark-docs",
+    "build:registry": "bun run --cwd apps/www registry:build",
+    "build:cli": "bun run --cwd packages/cli build",
+    "build:www": "bun run --cwd apps/www build",
+    "typecheck": "bun run --cwd packages/cli typecheck && bun run --cwd apps/www typecheck && tsc --noEmit -p scripts",
+    "start": "bun scripts/serve.ts",
+    "test:fixture": "bun scripts/test-fixture.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "~5.9.3"
+  }
+}

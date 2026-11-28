@@ -1,0 +1,84 @@
+import type { Component } from "solid-js"
+
+import type { RegistryItem } from "../../../../packages/cli/src/registry/schema"
+import { ui_items } from "../../registry/registry-ui"
+
+/** The demos, rendered live (registry/default/examples/<name>-demo.tsx). */
+const demoModules = import.meta.glob<{ default: Component }>(
+  "/registry/default/examples/*-demo.tsx",
+  { eager: true }
+)
+/** Raw sources for the Code tabs. */
+const demoSources = import.meta.glob<string>("/registry/default/examples/*-demo.tsx", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+})
+const uiSources = import.meta.glob<string>("/registry/default/ui/*.tsx", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+})
+
+export interface DocItem {
+  item: RegistryItem
+  name: string
+  title: string
+  description: string
+  demo?: Component
+  demoSource: string
+  source: string
+  exports: string[]
+  /** Ark UI primitive this component wraps, for the docs link. */
+  ark?: string
+}
+
+const ARK_PARTS: Record<string, string> = {
+  accordion: "accordion",
+  avatar: "avatar",
+  checkbox: "checkbox",
+  dialog: "dialog",
+  popover: "popover",
+  progress: "progress-linear",
+  select: "select",
+  switch: "switch",
+  tabs: "tabs",
+  tooltip: "tooltip",
+}
+
+function exportsOf(source: string): string[] {
+  const names: string[] = []
+  for (const m of source.matchAll(/export\s*\{([^}]*)\}/g)) {
+    for (const n of (m[1] ?? "").split(",")) {
+      const name = n.trim()
+      if (name && !name.startsWith("type ")) names.push(name)
+    }
+  }
+  return names
+}
+
+export const docs: DocItem[] = ui_items.map((item) => {
+  const src = uiSources[`/registry/default/ui/${item.name}.tsx`] ?? ""
+  return {
+    item,
+    name: item.name,
+    title: item.title ?? item.name,
+    description: item.description ?? "",
+    demo: demoModules[`/registry/default/examples/${item.name}-demo.tsx`]?.default,
+    demoSource: demoSources[`/registry/default/examples/${item.name}-demo.tsx`] ?? "",
+    source: src,
+    exports: exportsOf(src).filter((e) => !/Variants$/.test(e)),
+    ark: ARK_PARTS[item.name],
+  }
+})
+
+export function findDoc(name: string) {
+  return docs.find((d) => d.name === name)
+}
+
+/** The demo source with registry imports written the way they look in a user's project. */
+export function asProjectCode(code: string) {
+  return code
+    .replace(/@\/registry\/default\/ui\//g, "~/components/ui/")
+    .replace(/@\/registry\/default\/lib\/utils/g, "~/lib/utils")
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://solark.local/schema/registry-item.json",
+  "name": "tooltip",
+  "type": "registry:ui",
+  "title": "Tooltip",
+  "description": "A short label shown on hover or focus.",
+  "dependencies": [
+    "@ark-ui/solid"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/default/ui/tooltip.tsx",
+      "type": "registry:ui",
+      "content": "import { Tooltip as TooltipPrimitive } from \"@ark-ui/solid/tooltip\"\nimport { mergeProps, splitProps, type JSX } from \"solid-js\"\nimport { Portal } from \"solid-js/web\"\n\nimport { cn } from \"@/registry/default/lib/utils\"\n\nfunction Tooltip(props: TooltipPrimitive.RootProps) {\n  const merged = mergeProps({ openDelay: 0, closeDelay: 0 }, props)\n  return <TooltipPrimitive.Root data-slot=\"tooltip\" {...merged} />\n}\n\nfunction TooltipTrigger(props: TooltipPrimitive.TriggerProps) {\n  return <TooltipPrimitive.Trigger data-slot=\"tooltip-trigger\" {...props} />\n}\n\nfunction TooltipContent(props: TooltipPrimitive.ContentProps) {\n  const [local, others] = splitProps(props, [\"class\", \"children\"])\n  return (\n    <Portal>\n      <TooltipPrimitive.Positioner data-slot=\"tooltip-positioner\">\n        <TooltipPrimitive.Content\n          data-slot=\"tooltip-content\"\n          class={cn(\n            \"bg-primary text-primary-foreground animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[placement^=bottom]:slide-in-from-top-2 data-[placement^=left]:slide-in-from-right-2 data-[placement^=right]:slide-in-from-left-2 data-[placement^=top]:slide-in-from-bottom-2 z-50 w-fit rounded-md px-3 py-1.5 text-xs text-balance\",\n            local.class\n          )}\n          {...others}\n        >\n          <TooltipPrimitive.Arrow\n            style={\n              {\n                \"--arrow-size\": \"8px\",\n                \"--arrow-background\": \"var(--color-primary)\",\n              } as JSX.CSSProperties\n            }\n          >\n            <TooltipPrimitive.ArrowTip />\n          </TooltipPrimitive.Arrow>\n          {local.children}\n        </TooltipPrimitive.Content>\n      </TooltipPrimitive.Positioner>\n    </Portal>\n  )\n}\n\nexport { Tooltip, TooltipTrigger, TooltipContent }\n"
+    }
+  ]
+}

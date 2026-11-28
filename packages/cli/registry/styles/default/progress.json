@@ -1,0 +1,20 @@
+{
+  "$schema": "https://solark.local/schema/registry-item.json",
+  "name": "progress",
+  "type": "registry:ui",
+  "title": "Progress",
+  "description": "A bar showing how far a task has got.",
+  "dependencies": [
+    "@ark-ui/solid"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/default/ui/progress.tsx",
+      "type": "registry:ui",
+      "content": "import { Progress as ProgressPrimitive } from \"@ark-ui/solid/progress\"\nimport { splitProps } from \"solid-js\"\n\nimport { cn } from \"@/registry/default/lib/utils\"\n\nfunction Progress(props: ProgressPrimitive.RootProps) {\n  const [local, others] = splitProps(props, [\"class\"])\n  return (\n    <ProgressPrimitive.Root data-slot=\"progress\" class={cn(\"w-full\", local.class)} {...others}>\n      <ProgressPrimitive.Track\n        data-slot=\"progress-track\"\n        class=\"bg-primary/20 relative h-2 w-full overflow-hidden rounded-full\"\n      >\n        <ProgressPrimitive.Range\n          data-slot=\"progress-indicator\"\n          class=\"bg-primary h-full transition-[width] duration-500 ease-out\"\n        />\n      </ProgressPrimitive.Track>\n    </ProgressPrimitive.Root>\n  )\n}\n\nexport { Progress }\n"
+    }
+  ]
+}

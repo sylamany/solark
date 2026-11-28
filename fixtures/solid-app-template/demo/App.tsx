@@ -1,0 +1,174 @@
+import { createSignal, For } from "solid-js"
+
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "~/components/ui/accordion"
+import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar"
+import { Badge } from "~/components/ui/badge"
+import { Button } from "~/components/ui/button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "~/components/ui/card"
+import { Checkbox, CheckboxLabel } from "~/components/ui/checkbox"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "~/components/ui/dialog"
+import { Input } from "~/components/ui/input"
+import { Label } from "~/components/ui/label"
+import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover"
+import { Progress } from "~/components/ui/progress"
+import {
+  createListCollection,
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select"
+import { Separator } from "~/components/ui/separator"
+import { Switch, SwitchLabel } from "~/components/ui/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs"
+import { Textarea } from "~/components/ui/textarea"
+import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip"
+
+const fruits = createListCollection({
+  items: [
+    { label: "Apple", value: "apple" },
+    { label: "Banana", value: "banana" },
+    { label: "Blueberry", value: "blueberry" },
+  ],
+})
+
+export default function App() {
+  const [progress, setProgress] = createSignal(40)
+
+  return (
+    <main class="mx-auto flex max-w-3xl flex-col gap-8 p-8">
+      <div class="flex flex-wrap items-center gap-2">
+        <Button>Default</Button>
+        <Button variant="secondary">Secondary</Button>
+        <Button variant="outline">Outline</Button>
+        <Button variant="destructive">Destructive</Button>
+        <Button variant="ghost">Ghost</Button>
+        <Button variant="link">Link</Button>
+        <Button asChild={(props) => <a href="#top" {...props()} />}>As a link</Button>
+        <Badge>Badge</Badge>
+        <Badge variant="outline">Outline</Badge>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Create project</CardTitle>
+          <CardDescription>Deploy your new project in one click.</CardDescription>
+        </CardHeader>
+        <CardContent class="grid gap-4">
+          <div class="grid gap-2">
+            <Label for="name">Name</Label>
+            <Input id="name" placeholder="Name of your project" />
+          </div>
+          <Textarea placeholder="Notes" />
+          <Select collection={fruits}>
+            <SelectTrigger class="w-48">
+              <SelectValue placeholder="Pick a fruit" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectLabel>Fruits</SelectLabel>
+                <For each={fruits.items}>
+                  {(item) => <SelectItem item={item}>{item.label}</SelectItem>}
+                </For>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+          <Checkbox defaultChecked>
+            <CheckboxLabel>Accept terms</CheckboxLabel>
+          </Checkbox>
+          <Switch>
+            <SwitchLabel>Airplane mode</SwitchLabel>
+          </Switch>
+        </CardContent>
+        <CardFooter class="justify-between">
+          <Button variant="outline" onClick={() => setProgress((p) => Math.max(0, p - 10))}>
+            Less
+          </Button>
+          <Button onClick={() => setProgress((p) => Math.min(100, p + 10))}>More</Button>
+        </CardFooter>
+      </Card>
+
+      <Progress value={progress()} />
+      <Separator />
+
+      <Tabs defaultValue="account">
+        <TabsList>
+          <TabsTrigger value="account">Account</TabsTrigger>
+          <TabsTrigger value="password">Password</TabsTrigger>
+        </TabsList>
+        <TabsContent value="account">Account settings.</TabsContent>
+        <TabsContent value="password">Password settings.</TabsContent>
+      </Tabs>
+
+      <Accordion collapsible defaultValue={["item-1"]}>
+        <AccordionItem value="item-1">
+          <AccordionTrigger>Is it accessible?</AccordionTrigger>
+          <AccordionContent>Yes. Ark UI handles focus and keyboard.</AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="item-2">
+          <AccordionTrigger>Is it styled?</AccordionTrigger>
+          <AccordionContent>Yes, with Tailwind CSS.</AccordionContent>
+        </AccordionItem>
+      </Accordion>
+
+      <div class="flex items-center gap-4">
+        <Avatar>
+          <AvatarImage src="/avatar.png" alt="User" />
+          <AvatarFallback>AB</AvatarFallback>
+        </Avatar>
+
+        <Dialog>
+          <DialogTrigger asChild={(props) => <Button variant="outline" {...props()} />}>
+            Open dialog
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Edit profile</DialogTitle>
+              <DialogDescription>Make changes to your profile here.</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button>Save changes</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Popover>
+          <PopoverTrigger asChild={(props) => <Button variant="outline" {...props()} />}>
+            Open popover
+          </PopoverTrigger>
+          <PopoverContent>Place content for the popover here.</PopoverContent>
+        </Popover>
+
+        <Tooltip>
+          <TooltipTrigger asChild={(props) => <Button variant="ghost" {...props()} />}>
+            Hover
+          </TooltipTrigger>
+          <TooltipContent>Add to library</TooltipContent>
+        </Tooltip>
+      </div>
+    </main>
+  )
+}

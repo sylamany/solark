@@ -1,0 +1,20 @@
+{
+  "$schema": "https://solark.local/schema/registry-item.json",
+  "name": "label",
+  "type": "registry:ui",
+  "title": "Label",
+  "description": "An accessible label for a control.",
+  "dependencies": [
+    "@ark-ui/solid"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/default/ui/label.tsx",
+      "type": "registry:ui",
+      "content": "import { ark, type HTMLArkProps } from \"@ark-ui/solid/factory\"\nimport { splitProps } from \"solid-js\"\n\nimport { cn } from \"@/registry/default/lib/utils\"\n\nfunction Label(props: HTMLArkProps<\"label\">) {\n  const [local, others] = splitProps(props, [\"class\"])\n  return (\n    <ark.label\n      data-slot=\"label\"\n      class={cn(\n        \"flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50\",\n        local.class\n      )}\n      {...others}\n    />\n  )\n}\n\nexport { Label }\n"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+import type { RegistryItem } from "../../../packages/cli/src/registry/schema"
+
+const ARK = "@ark-ui/solid"
+const ICONS = "lucide-solid"
+const CVA = "class-variance-authority"
+
+/** Shorthand for a single-file ui item at registry/default/ui/<name>.tsx. */
+function ui(
+  name: string,
+  description: string,
+  dependencies: string[] = [],
+  registryDependencies: string[] = []
+): RegistryItem {
+  return {
+    name,
+    type: "registry:ui",
+    title: name
+      .split("-")
+      .map((w) => w[0]!.toUpperCase() + w.slice(1))
+      .join(" "),
+    description,
+    dependencies,
+    registryDependencies: ["utils", ...registryDependencies],
+    files: [{ path: `registry/default/ui/${name}.tsx`, type: "registry:ui" }],
+  }
+}
+
+export const ui_items: RegistryItem[] = [
+  ui("accordion", "Vertically stacked headings that each reveal a section.", [ARK, ICONS]),
+  ui("avatar", "An image with a fallback for representing a user.", [ARK]),
+  ui("badge", "A small label for status or counts.", [ARK, CVA]),
+  ui("button", "A button, or something that looks like one.", [ARK, CVA]),
+  ui("card", "A container with header, content and footer."),
+  ui("checkbox", "A control that toggles between checked and not checked.", [ARK, ICONS]),
+  ui("dialog", "A window over the page that asks for attention.", [ARK, ICONS]),
+  ui("input", "A text field."),
+  ui("label", "An accessible label for a control.", [ARK]),
+  ui("popover", "Rich content in a floating panel, opened by a button.", [ARK]),
+  ui("progress", "A bar showing how far a task has got.", [ARK]),
+  ui("select", "A list of options to pick from, opened by a button.", [ARK, ICONS]),
+  ui("separator", "A line that separates content.", [ARK]),
+  ui("switch", "A control that turns an option on or off.", [ARK]),
+  ui("tabs", "Layered sections of content shown one at a time.", [ARK]),
+  ui("textarea", "A multi-line text field."),
+  ui("tooltip", "A short label shown on hover or focus.", [ARK]),
+]

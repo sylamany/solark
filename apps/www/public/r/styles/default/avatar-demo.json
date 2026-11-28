@@ -1,0 +1,16 @@
+{
+  "$schema": "https://solark.local/schema/registry-item.json",
+  "name": "avatar-demo",
+  "type": "registry:example",
+  "description": "An example of avatar.",
+  "registryDependencies": [
+    "avatar"
+  ],
+  "files": [
+    {
+      "path": "registry/default/examples/avatar-demo.tsx",
+      "type": "registry:example",
+      "content": "import { Avatar, AvatarFallback, AvatarImage } from \"@/registry/default/ui/avatar\"\n\nexport default function AvatarDemo() {\n  return (\n    <div class=\"flex items-center gap-4\">\n      <Avatar>\n        <AvatarImage src=\"./avatar-placeholder.svg\" alt=\"Placeholder user\" />\n        <AvatarFallback>SK</AvatarFallback>\n      </Avatar>\n      <Avatar>\n        <AvatarFallback>AB</AvatarFallback>\n      </Avatar>\n      <Avatar class=\"size-10\">\n        <AvatarFallback>CD</AvatarFallback>\n      </Avatar>\n    </div>\n  )\n}\n"
+    }
+  ]
+}

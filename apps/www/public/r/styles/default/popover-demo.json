@@ -1,0 +1,16 @@
+{
+  "$schema": "https://solark.local/schema/registry-item.json",
+  "name": "popover-demo",
+  "type": "registry:example",
+  "description": "An example of popover.",
+  "registryDependencies": [
+    "popover"
+  ],
+  "files": [
+    {
+      "path": "registry/default/examples/popover-demo.tsx",
+      "type": "registry:example",
+      "content": "import { Button } from \"@/registry/default/ui/button\"\nimport { Input } from \"@/registry/default/ui/input\"\nimport { Label } from \"@/registry/default/ui/label\"\nimport { Popover, PopoverContent, PopoverTrigger } from \"@/registry/default/ui/popover\"\n\nexport default function PopoverDemo() {\n  return (\n    <Popover>\n      <PopoverTrigger asChild={(props) => <Button variant=\"outline\" {...props()} />}>\n        Open popover\n      </PopoverTrigger>\n      <PopoverContent>\n        <div class=\"grid gap-4\">\n          <div class=\"space-y-1\">\n            <h4 class=\"leading-none font-medium\">Dimensions</h4>\n            <p class=\"text-muted-foreground text-sm\">Set the dimensions for the layer.</p>\n          </div>\n          <div class=\"grid grid-cols-3 items-center gap-4\">\n            <Label for=\"popover-width\">Width</Label>\n            <Input id=\"popover-width\" value=\"100%\" class=\"col-span-2 h-8\" />\n          </div>\n        </div>\n      </PopoverContent>\n    </Popover>\n  )\n}\n"
+    }
+  ]
+}

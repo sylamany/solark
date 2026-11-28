@@ -1,0 +1,16 @@
+{
+  "$schema": "https://solark.local/schema/registry-item.json",
+  "name": "badge-demo",
+  "type": "registry:example",
+  "description": "An example of badge.",
+  "registryDependencies": [
+    "badge"
+  ],
+  "files": [
+    {
+      "path": "registry/default/examples/badge-demo.tsx",
+      "type": "registry:example",
+      "content": "import { Badge } from \"@/registry/default/ui/badge\"\n\nexport default function BadgeDemo() {\n  return (\n    <div class=\"flex flex-wrap items-center justify-center gap-2\">\n      <Badge>Badge</Badge>\n      <Badge variant=\"secondary\">Secondary</Badge>\n      <Badge variant=\"destructive\">Destructive</Badge>\n      <Badge variant=\"outline\">Outline</Badge>\n    </div>\n  )\n}\n"
+    }
+  ]
+}

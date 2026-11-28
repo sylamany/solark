@@ -1,0 +1,16 @@
+{
+  "$schema": "https://solark.local/schema/registry-item.json",
+  "name": "tabs-demo",
+  "type": "registry:example",
+  "description": "An example of tabs.",
+  "registryDependencies": [
+    "tabs"
+  ],
+  "files": [
+    {
+      "path": "registry/default/examples/tabs-demo.tsx",
+      "type": "registry:example",
+      "content": "import { Button } from \"@/registry/default/ui/button\"\nimport {\n  Card,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/registry/default/ui/card\"\nimport { Input } from \"@/registry/default/ui/input\"\nimport { Label } from \"@/registry/default/ui/label\"\nimport { Tabs, TabsContent, TabsList, TabsTrigger } from \"@/registry/default/ui/tabs\"\n\nexport default function TabsDemo() {\n  return (\n    <Tabs defaultValue=\"account\" class=\"w-full max-w-sm\">\n      <TabsList>\n        <TabsTrigger value=\"account\">Account</TabsTrigger>\n        <TabsTrigger value=\"password\">Password</TabsTrigger>\n      </TabsList>\n      <TabsContent value=\"account\">\n        <Card>\n          <CardHeader>\n            <CardTitle>Account</CardTitle>\n            <CardDescription>Make changes to your account here.</CardDescription>\n          </CardHeader>\n          <CardContent class=\"grid gap-2\">\n            <Label for=\"tabs-name\">Name</Label>\n            <Input id=\"tabs-name\" value=\"Sam Lee\" />\n          </CardContent>\n          <CardFooter>\n            <Button>Save changes</Button>\n          </CardFooter>\n        </Card>\n      </TabsContent>\n      <TabsContent value=\"password\">\n        <Card>\n          <CardHeader>\n            <CardTitle>Password</CardTitle>\n            <CardDescription>Change your password here.</CardDescription>\n          </CardHeader>\n          <CardContent class=\"grid gap-2\">\n            <Label for=\"tabs-current\">Current password</Label>\n            <Input id=\"tabs-current\" type=\"password\" />\n          </CardContent>\n          <CardFooter>\n            <Button>Save password</Button>\n          </CardFooter>\n        </Card>\n      </TabsContent>\n    </Tabs>\n  )\n}\n"
+    }
+  ]
+}

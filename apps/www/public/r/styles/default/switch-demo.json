@@ -1,0 +1,16 @@
+{
+  "$schema": "https://solark.local/schema/registry-item.json",
+  "name": "switch-demo",
+  "type": "registry:example",
+  "description": "An example of switch.",
+  "registryDependencies": [
+    "switch"
+  ],
+  "files": [
+    {
+      "path": "registry/default/examples/switch-demo.tsx",
+      "type": "registry:example",
+      "content": "import { Switch, SwitchLabel } from \"@/registry/default/ui/switch\"\n\nexport default function SwitchDemo() {\n  return (\n    <Switch>\n      <SwitchLabel>Airplane mode</SwitchLabel>\n    </Switch>\n  )\n}\n"
+    }
+  ]
+}

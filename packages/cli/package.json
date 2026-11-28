@@ -1,0 +1,34 @@
+{
+  "name": "solark",
+  "version": "0.1.0",
+  "description": "Add Ark UI powered SolidJS components to your project.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "solark": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "registry"
+  ],
+  "exports": {
+    ".": "./dist/index.js",
+    "./schema": "./dist/registry/schema.js"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.0.0",
+    "commander": "^15.0.0",
+    "diff": "^9.0.0",
+    "picocolors": "^1.1.1",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsup": "^8.5.0",
+    "typescript": "~5.9.3"
+  }
+}

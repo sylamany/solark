@@ -1,0 +1,848 @@
+{
+  "$schema": "https://solark.local/schema/registry.json",
+  "name": "solark",
+  "homepage": "https://example.com",
+  "items": [
+    {
+      "name": "index",
+      "type": "registry:style",
+      "description": "Base style: dependencies, theme tokens, animations and base layer.",
+      "dependencies": [
+        "@ark-ui/solid",
+        "class-variance-authority",
+        "lucide-solid",
+        "tw-animate-css"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [],
+      "cssVars": {
+        "theme": {
+          "color-background": "var(--background)",
+          "color-foreground": "var(--foreground)",
+          "color-card": "var(--card)",
+          "color-card-foreground": "var(--card-foreground)",
+          "color-popover": "var(--popover)",
+          "color-popover-foreground": "var(--popover-foreground)",
+          "color-primary": "var(--primary)",
+          "color-primary-foreground": "var(--primary-foreground)",
+          "color-secondary": "var(--secondary)",
+          "color-secondary-foreground": "var(--secondary-foreground)",
+          "color-muted": "var(--muted)",
+          "color-muted-foreground": "var(--muted-foreground)",
+          "color-accent": "var(--accent)",
+          "color-accent-foreground": "var(--accent-foreground)",
+          "color-destructive": "var(--destructive)",
+          "color-border": "var(--border)",
+          "color-input": "var(--input)",
+          "color-ring": "var(--ring)",
+          "radius-sm": "calc(var(--radius) - 4px)",
+          "radius-md": "calc(var(--radius) - 2px)",
+          "radius-lg": "var(--radius)",
+          "radius-xl": "calc(var(--radius) + 4px)",
+          "animate-accordion-down": "solark-accordion-down 0.2s ease-out",
+          "animate-accordion-up": "solark-accordion-up 0.2s ease-out"
+        },
+        "light": {
+          "radius": "0.625rem"
+        }
+      },
+      "css": "/* Ark UI exposes the measured content height as --height. */\n@keyframes solark-accordion-down {\n  from { height: 0; }\n  to { height: var(--height); }\n}\n\n@keyframes solark-accordion-up {\n  from { height: var(--height); }\n  to { height: 0; }\n}\n\n@layer base {\n  * {\n    @apply border-border outline-ring/50;\n  }\n  body {\n    @apply bg-background text-foreground;\n  }\n}"
+    },
+    {
+      "name": "utils",
+      "type": "registry:lib",
+      "description": "The cn() helper that merges Tailwind classes.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "files": [
+        {
+          "path": "registry/default/lib/utils.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "theme-neutral",
+      "type": "registry:theme",
+      "description": "The neutral base color for light and dark mode.",
+      "cssVars": {
+        "light": {
+          "background": "oklch(0.972 0 0)",
+          "foreground": "oklch(0.235 0 0)",
+          "card": "oklch(0.988 0 0)",
+          "card-foreground": "oklch(0.235 0 0)",
+          "popover": "oklch(0.988 0 0)",
+          "popover-foreground": "oklch(0.235 0 0)",
+          "primary": "oklch(0.255 0 0)",
+          "primary-foreground": "oklch(0.975 0 0)",
+          "secondary": "oklch(0.932 0 0)",
+          "secondary-foreground": "oklch(0.255 0 0)",
+          "muted": "oklch(0.932 0 0)",
+          "muted-foreground": "oklch(0.5 0 0)",
+          "accent": "oklch(0.932 0 0)",
+          "accent-foreground": "oklch(0.255 0 0)",
+          "destructive": "oklch(0.577 0.245 27.325)",
+          "border": "oklch(0.895 0 0)",
+          "input": "oklch(0.895 0 0)",
+          "ring": "oklch(0.708 0 0)"
+        },
+        "dark": {
+          "background": "oklch(0.205 0 0)",
+          "foreground": "oklch(0.925 0 0)",
+          "card": "oklch(0.235 0 0)",
+          "card-foreground": "oklch(0.925 0 0)",
+          "popover": "oklch(0.235 0 0)",
+          "popover-foreground": "oklch(0.925 0 0)",
+          "primary": "oklch(0.9 0 0)",
+          "primary-foreground": "oklch(0.235 0 0)",
+          "secondary": "oklch(0.29 0 0)",
+          "secondary-foreground": "oklch(0.925 0 0)",
+          "muted": "oklch(0.29 0 0)",
+          "muted-foreground": "oklch(0.71 0 0)",
+          "accent": "oklch(0.29 0 0)",
+          "accent-foreground": "oklch(0.925 0 0)",
+          "destructive": "oklch(0.704 0.191 22.216)",
+          "border": "oklch(1 0 0 / 10%)",
+          "input": "oklch(1 0 0 / 15%)",
+          "ring": "oklch(0.556 0 0)"
+        }
+      }
+    },
+    {
+      "name": "theme-zinc",
+      "type": "registry:theme",
+      "description": "The zinc base color for light and dark mode.",
+      "cssVars": {
+        "light": {
+          "background": "oklch(0.972 0.005 286)",
+          "foreground": "oklch(0.235 0.01 286)",
+          "card": "oklch(0.988 0.0025 286)",
+          "card-foreground": "oklch(0.235 0.01 286)",
+          "popover": "oklch(0.988 0.0025 286)",
+          "popover-foreground": "oklch(0.235 0.01 286)",
+          "primary": "oklch(0.255 0.01 286)",
+          "primary-foreground": "oklch(0.975 0.0025 286)",
+          "secondary": "oklch(0.932 0.0075 286)",
+          "secondary-foreground": "oklch(0.255 0.01 286)",
+          "muted": "oklch(0.932 0.0075 286)",
+          "muted-foreground": "oklch(0.5 0.015 286)",
+          "accent": "oklch(0.932 0.0075 286)",
+          "accent-foreground": "oklch(0.255 0.01 286)",
+          "destructive": "oklch(0.577 0.245 27.325)",
+          "border": "oklch(0.895 0.0075 286)",
+          "input": "oklch(0.895 0.0075 286)",
+          "ring": "oklch(0.705 0.015 286.067)"
+        },
+        "dark": {
+          "background": "oklch(0.205 0.006 286)",
+          "foreground": "oklch(0.925 0.0024 286)",
+          "card": "oklch(0.235 0.006 286)",
+          "card-foreground": "oklch(0.925 0.0024 286)",
+          "popover": "oklch(0.235 0.006 286)",
+          "popover-foreground": "oklch(0.925 0.0024 286)",
+          "primary": "oklch(0.9 0.0024 286)",
+          "primary-foreground": "oklch(0.235 0.006 286)",
+          "secondary": "oklch(0.29 0.006 286)",
+          "secondary-foreground": "oklch(0.925 0.0024 286)",
+          "muted": "oklch(0.29 0.006 286)",
+          "muted-foreground": "oklch(0.71 0.006 286)",
+          "accent": "oklch(0.29 0.006 286)",
+          "accent-foreground": "oklch(0.925 0.0024 286)",
+          "destructive": "oklch(0.704 0.191 22.216)",
+          "border": "oklch(1 0 0 / 10%)",
+          "input": "oklch(1 0 0 / 15%)",
+          "ring": "oklch(0.552 0.016 285.938)"
+        }
+      }
+    },
+    {
+      "name": "theme-slate",
+      "type": "registry:theme",
+      "description": "The slate base color for light and dark mode.",
+      "cssVars": {
+        "light": {
+          "background": "oklch(0.972 0.014 256)",
+          "foreground": "oklch(0.235 0.028 256)",
+          "card": "oklch(0.988 0.007 256)",
+          "card-foreground": "oklch(0.235 0.028 256)",
+          "popover": "oklch(0.988 0.007 256)",
+          "popover-foreground": "oklch(0.235 0.028 256)",
+          "primary": "oklch(0.255 0.028 256)",
+          "primary-foreground": "oklch(0.975 0.007 256)",
+          "secondary": "oklch(0.932 0.021 256)",
+          "secondary-foreground": "oklch(0.255 0.028 256)",
+          "muted": "oklch(0.932 0.021 256)",
+          "muted-foreground": "oklch(0.5 0.042 256)",
+          "accent": "oklch(0.932 0.021 256)",
+          "accent-foreground": "oklch(0.255 0.028 256)",
+          "destructive": "oklch(0.577 0.245 27.325)",
+          "border": "oklch(0.895 0.021 256)",
+          "input": "oklch(0.895 0.021 256)",
+          "ring": "oklch(0.704 0.04 256.788)"
+        },
+        "dark": {
+          "background": "oklch(0.205 0.025 256)",
+          "foreground": "oklch(0.925 0.01 256)",
+          "card": "oklch(0.235 0.025 256)",
+          "card-foreground": "oklch(0.925 0.01 256)",
+          "popover": "oklch(0.235 0.025 256)",
+          "popover-foreground": "oklch(0.925 0.01 256)",
+          "primary": "oklch(0.9 0.01 256)",
+          "primary-foreground": "oklch(0.235 0.025 256)",
+          "secondary": "oklch(0.29 0.025 256)",
+          "secondary-foreground": "oklch(0.925 0.01 256)",
+          "muted": "oklch(0.29 0.025 256)",
+          "muted-foreground": "oklch(0.71 0.025 256)",
+          "accent": "oklch(0.29 0.025 256)",
+          "accent-foreground": "oklch(0.925 0.01 256)",
+          "destructive": "oklch(0.704 0.191 22.216)",
+          "border": "oklch(1 0 0 / 10%)",
+          "input": "oklch(1 0 0 / 15%)",
+          "ring": "oklch(0.554 0.046 257.417)"
+        }
+      }
+    },
+    {
+      "name": "theme-stone",
+      "type": "registry:theme",
+      "description": "The stone base color for light and dark mode.",
+      "cssVars": {
+        "light": {
+          "background": "oklch(0.972 0.009 70)",
+          "foreground": "oklch(0.235 0.018 70)",
+          "card": "oklch(0.988 0.0045 70)",
+          "card-foreground": "oklch(0.235 0.018 70)",
+          "popover": "oklch(0.988 0.0045 70)",
+          "popover-foreground": "oklch(0.235 0.018 70)",
+          "primary": "oklch(0.255 0.018 70)",
+          "primary-foreground": "oklch(0.975 0.0045 70)",
+          "secondary": "oklch(0.932 0.0135 70)",
+          "secondary-foreground": "oklch(0.255 0.018 70)",
+          "muted": "oklch(0.932 0.0135 70)",
+          "muted-foreground": "oklch(0.5 0.027 70)",
+          "accent": "oklch(0.932 0.0135 70)",
+          "accent-foreground": "oklch(0.255 0.018 70)",
+          "destructive": "oklch(0.577 0.245 27.325)",
+          "border": "oklch(0.895 0.0135 70)",
+          "input": "oklch(0.895 0.0135 70)",
+          "ring": "oklch(0.709 0.01 56.259)"
+        },
+        "dark": {
+          "background": "oklch(0.205 0.007 70)",
+          "foreground": "oklch(0.925 0.0028 70)",
+          "card": "oklch(0.235 0.007 70)",
+          "card-foreground": "oklch(0.925 0.0028 70)",
+          "popover": "oklch(0.235 0.007 70)",
+          "popover-foreground": "oklch(0.925 0.0028 70)",
+          "primary": "oklch(0.9 0.0028 70)",
+          "primary-foreground": "oklch(0.235 0.007 70)",
+          "secondary": "oklch(0.29 0.007 70)",
+          "secondary-foreground": "oklch(0.925 0.0028 70)",
+          "muted": "oklch(0.29 0.007 70)",
+          "muted-foreground": "oklch(0.71 0.007 70)",
+          "accent": "oklch(0.29 0.007 70)",
+          "accent-foreground": "oklch(0.925 0.0028 70)",
+          "destructive": "oklch(0.704 0.191 22.216)",
+          "border": "oklch(1 0 0 / 10%)",
+          "input": "oklch(1 0 0 / 15%)",
+          "ring": "oklch(0.553 0.013 58.071)"
+        }
+      }
+    },
+    {
+      "name": "theme-gray",
+      "type": "registry:theme",
+      "description": "The gray base color for light and dark mode.",
+      "cssVars": {
+        "light": {
+          "background": "oklch(0.972 0.009 264)",
+          "foreground": "oklch(0.235 0.018 264)",
+          "card": "oklch(0.988 0.0045 264)",
+          "card-foreground": "oklch(0.235 0.018 264)",
+          "popover": "oklch(0.988 0.0045 264)",
+          "popover-foreground": "oklch(0.235 0.018 264)",
+          "primary": "oklch(0.255 0.018 264)",
+          "primary-foreground": "oklch(0.975 0.0045 264)",
+          "secondary": "oklch(0.932 0.0135 264)",
+          "secondary-foreground": "oklch(0.255 0.018 264)",
+          "muted": "oklch(0.932 0.0135 264)",
+          "muted-foreground": "oklch(0.5 0.027 264)",
+          "accent": "oklch(0.932 0.0135 264)",
+          "accent-foreground": "oklch(0.255 0.018 264)",
+          "destructive": "oklch(0.577 0.245 27.325)",
+          "border": "oklch(0.895 0.0135 264)",
+          "input": "oklch(0.895 0.0135 264)",
+          "ring": "oklch(0.707 0.022 261.325)"
+        },
+        "dark": {
+          "background": "oklch(0.205 0.018 264)",
+          "foreground": "oklch(0.925 0.0072 264)",
+          "card": "oklch(0.235 0.018 264)",
+          "card-foreground": "oklch(0.925 0.0072 264)",
+          "popover": "oklch(0.235 0.018 264)",
+          "popover-foreground": "oklch(0.925 0.0072 264)",
+          "primary": "oklch(0.9 0.0072 264)",
+          "primary-foreground": "oklch(0.235 0.018 264)",
+          "secondary": "oklch(0.29 0.018 264)",
+          "secondary-foreground": "oklch(0.925 0.0072 264)",
+          "muted": "oklch(0.29 0.018 264)",
+          "muted-foreground": "oklch(0.71 0.018 264)",
+          "accent": "oklch(0.29 0.018 264)",
+          "accent-foreground": "oklch(0.925 0.0072 264)",
+          "destructive": "oklch(0.704 0.191 22.216)",
+          "border": "oklch(1 0 0 / 10%)",
+          "input": "oklch(1 0 0 / 15%)",
+          "ring": "oklch(0.551 0.027 264.364)"
+        }
+      }
+    },
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "Vertically stacked headings that each reveal a section.",
+      "dependencies": [
+        "@ark-ui/solid",
+        "lucide-solid"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/accordion.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "An image with a fallback for representing a user.",
+      "dependencies": [
+        "@ark-ui/solid"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/avatar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "A small label for status or counts.",
+      "dependencies": [
+        "@ark-ui/solid",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/badge.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "A button, or something that looks like one.",
+      "dependencies": [
+        "@ark-ui/solid",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "A container with header, content and footer.",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "A control that toggles between checked and not checked.",
+      "dependencies": [
+        "@ark-ui/solid",
+        "lucide-solid"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/checkbox.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "A window over the page that asks for attention.",
+      "dependencies": [
+        "@ark-ui/solid",
+        "lucide-solid"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/dialog.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "A text field.",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "label",
+      "type": "registry:ui",
+      "title": "Label",
+      "description": "An accessible label for a control.",
+      "dependencies": [
+        "@ark-ui/solid"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/label.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "Rich content in a floating panel, opened by a button.",
+      "dependencies": [
+        "@ark-ui/solid"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/popover.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "description": "A bar showing how far a task has got.",
+      "dependencies": [
+        "@ark-ui/solid"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/progress.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "A list of options to pick from, opened by a button.",
+      "dependencies": [
+        "@ark-ui/solid",
+        "lucide-solid"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/select.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "A line that separates content.",
+      "dependencies": [
+        "@ark-ui/solid"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/separator.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "A control that turns an option on or off.",
+      "dependencies": [
+        "@ark-ui/solid"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/switch.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Layered sections of content shown one at a time.",
+      "dependencies": [
+        "@ark-ui/solid"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/tabs.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "A multi-line text field.",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/textarea.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "A short label shown on hover or focus.",
+      "dependencies": [
+        "@ark-ui/solid"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/tooltip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "accordion-demo",
+      "type": "registry:example",
+      "description": "An example of accordion.",
+      "registryDependencies": [
+        "accordion"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/accordion-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "avatar-demo",
+      "type": "registry:example",
+      "description": "An example of avatar.",
+      "registryDependencies": [
+        "avatar"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/avatar-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "badge-demo",
+      "type": "registry:example",
+      "description": "An example of badge.",
+      "registryDependencies": [
+        "badge"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/badge-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "button-demo",
+      "type": "registry:example",
+      "description": "An example of button.",
+      "registryDependencies": [
+        "button"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/button-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "card-demo",
+      "type": "registry:example",
+      "description": "An example of card.",
+      "registryDependencies": [
+        "card"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/card-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "checkbox-demo",
+      "type": "registry:example",
+      "description": "An example of checkbox.",
+      "registryDependencies": [
+        "checkbox"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/checkbox-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "dialog-demo",
+      "type": "registry:example",
+      "description": "An example of dialog.",
+      "registryDependencies": [
+        "dialog"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/dialog-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "input-demo",
+      "type": "registry:example",
+      "description": "An example of input.",
+      "registryDependencies": [
+        "input"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/input-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "label-demo",
+      "type": "registry:example",
+      "description": "An example of label.",
+      "registryDependencies": [
+        "label"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/label-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "popover-demo",
+      "type": "registry:example",
+      "description": "An example of popover.",
+      "registryDependencies": [
+        "popover"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/popover-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "progress-demo",
+      "type": "registry:example",
+      "description": "An example of progress.",
+      "registryDependencies": [
+        "progress"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/progress-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "select-demo",
+      "type": "registry:example",
+      "description": "An example of select.",
+      "registryDependencies": [
+        "select"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/select-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "separator-demo",
+      "type": "registry:example",
+      "description": "An example of separator.",
+      "registryDependencies": [
+        "separator"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/separator-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "switch-demo",
+      "type": "registry:example",
+      "description": "An example of switch.",
+      "registryDependencies": [
+        "switch"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/switch-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "tabs-demo",
+      "type": "registry:example",
+      "description": "An example of tabs.",
+      "registryDependencies": [
+        "tabs"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/tabs-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "textarea-demo",
+      "type": "registry:example",
+      "description": "An example of textarea.",
+      "registryDependencies": [
+        "textarea"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/textarea-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "tooltip-demo",
+      "type": "registry:example",
+      "description": "An example of tooltip.",
+      "registryDependencies": [
+        "tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/tooltip-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    }
+  ]
+}

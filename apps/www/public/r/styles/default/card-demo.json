@@ -1,0 +1,16 @@
+{
+  "$schema": "https://solark.local/schema/registry-item.json",
+  "name": "card-demo",
+  "type": "registry:example",
+  "description": "An example of card.",
+  "registryDependencies": [
+    "card"
+  ],
+  "files": [
+    {
+      "path": "registry/default/examples/card-demo.tsx",
+      "type": "registry:example",
+      "content": "import { Button } from \"@/registry/default/ui/button\"\nimport {\n  Card,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/registry/default/ui/card\"\nimport { Input } from \"@/registry/default/ui/input\"\nimport { Label } from \"@/registry/default/ui/label\"\n\nexport default function CardDemo() {\n  return (\n    <Card class=\"w-full max-w-sm\">\n      <CardHeader>\n        <CardTitle>Create project</CardTitle>\n        <CardDescription>Deploy your new project in one click.</CardDescription>\n      </CardHeader>\n      <CardContent class=\"grid gap-2\">\n        <Label for=\"project-name\">Name</Label>\n        <Input id=\"project-name\" placeholder=\"Name of your project\" />\n      </CardContent>\n      <CardFooter class=\"justify-between\">\n        <Button variant=\"outline\">Cancel</Button>\n        <Button>Deploy</Button>\n      </CardFooter>\n    </Card>\n  )\n}\n"
+    }
+  ]
+}

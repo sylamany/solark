@@ -1,0 +1,16 @@
+{
+  "$schema": "https://solark.local/schema/registry-item.json",
+  "name": "input-demo",
+  "type": "registry:example",
+  "description": "An example of input.",
+  "registryDependencies": [
+    "input"
+  ],
+  "files": [
+    {
+      "path": "registry/default/examples/input-demo.tsx",
+      "type": "registry:example",
+      "content": "import { Input } from \"@/registry/default/ui/input\"\n\nexport default function InputDemo() {\n  return <Input type=\"email\" placeholder=\"Email\" class=\"max-w-sm\" />\n}\n"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://solark.local/schema/registry-item.json",
+  "name": "theme-slate",
+  "type": "registry:theme",
+  "description": "The slate base color for light and dark mode.",
+  "cssVars": {
+    "light": {
+      "background": "oklch(0.972 0.014 256)",
+      "foreground": "oklch(0.235 0.028 256)",
+      "card": "oklch(0.988 0.007 256)",
+      "card-foreground": "oklch(0.235 0.028 256)",
+      "popover": "oklch(0.988 0.007 256)",
+      "popover-foreground": "oklch(0.235 0.028 256)",
+      "primary": "oklch(0.255 0.028 256)",
+      "primary-foreground": "oklch(0.975 0.007 256)",
+      "secondary": "oklch(0.932 0.021 256)",
+      "secondary-foreground": "oklch(0.255 0.028 256)",
+      "muted": "oklch(0.932 0.021 256)",
+      "muted-foreground": "oklch(0.5 0.042 256)",
+      "accent": "oklch(0.932 0.021 256)",
+      "accent-foreground": "oklch(0.255 0.028 256)",
+      "destructive": "oklch(0.577 0.245 27.325)",
+      "border": "oklch(0.895 0.021 256)",
+      "input": "oklch(0.895 0.021 256)",
+      "ring": "oklch(0.704 0.04 256.788)"
+    },
+    "dark": {
+      "background": "oklch(0.205 0.025 256)",
+      "foreground": "oklch(0.925 0.01 256)",
+      "card": "oklch(0.235 0.025 256)",
+      "card-foreground": "oklch(0.925 0.01 256)",
+      "popover": "oklch(0.235 0.025 256)",
+      "popover-foreground": "oklch(0.925 0.01 256)",
+      "primary": "oklch(0.9 0.01 256)",
+      "primary-foreground": "oklch(0.235 0.025 256)",
+      "secondary": "oklch(0.29 0.025 256)",
+      "secondary-foreground": "oklch(0.925 0.01 256)",
+      "muted": "oklch(0.29 0.025 256)",
+      "muted-foreground": "oklch(0.71 0.025 256)",
+      "accent": "oklch(0.29 0.025 256)",
+      "accent-foreground": "oklch(0.925 0.01 256)",
+      "destructive": "oklch(0.704 0.191 22.216)",
+      "border": "oklch(1 0 0 / 10%)",
+      "input": "oklch(1 0 0 / 15%)",
+      "ring": "oklch(0.554 0.046 257.417)"
+    }
+  },
+  "files": []
+}

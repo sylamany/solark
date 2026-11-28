@@ -1,0 +1,16 @@
+{
+  "$schema": "https://solark.local/schema/registry-item.json",
+  "name": "checkbox-demo",
+  "type": "registry:example",
+  "description": "An example of checkbox.",
+  "registryDependencies": [
+    "checkbox"
+  ],
+  "files": [
+    {
+      "path": "registry/default/examples/checkbox-demo.tsx",
+      "type": "registry:example",
+      "content": "import { Checkbox, CheckboxLabel } from \"@/registry/default/ui/checkbox\"\n\nexport default function CheckboxDemo() {\n  return (\n    <div class=\"flex flex-col gap-4\">\n      <Checkbox>\n        <CheckboxLabel>Accept terms and conditions</CheckboxLabel>\n      </Checkbox>\n      <Checkbox defaultChecked>\n        <CheckboxLabel>Send me product updates</CheckboxLabel>\n      </Checkbox>\n      <Checkbox disabled>\n        <CheckboxLabel>Disabled</CheckboxLabel>\n      </Checkbox>\n    </div>\n  )\n}\n"
+    }
+  ]
+}

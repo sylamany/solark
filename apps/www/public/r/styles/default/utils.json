@@ -1,0 +1,17 @@
+{
+  "$schema": "https://solark.local/schema/registry-item.json",
+  "name": "utils",
+  "type": "registry:lib",
+  "description": "The cn() helper that merges Tailwind classes.",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "files": [
+    {
+      "path": "registry/default/lib/utils.ts",
+      "type": "registry:lib",
+      "content": "import { type ClassValue, clsx } from \"clsx\"\nimport { twMerge } from \"tailwind-merge\"\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs))\n}\n"
+    }
+  ]
+}
