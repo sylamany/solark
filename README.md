@@ -68,11 +68,14 @@ CI (`.github/workflows/ci.yml`) runs the type-check and build, then the fixture 
   Pages needs the repository to be public (or a paid plan).
 - **CLI on npm:** change `version` in `packages/cli/package.json` and push it to `main`. The release
   workflow (`.github/workflows/release.yml`) sees a version that has no `v<version>` tag yet, runs the
-  type-check, build and fixture + browser test, publishes to npm with provenance, then creates the
-  `v<version>` tag and a GitHub release. Prereleases (`1.0.0-next.0`) go to npm's `next` tag. Other
+  type-check, build and fixture + browser test, **stages** the release on npm (with provenance),
+  then creates the `v<version>` tag and a GitHub release. The staged version goes live once you
+  approve it with 2FA: npmjs.com → solark → Staged, or `npm stage approve <stage-id>`. If you
+  reject it, delete the tag and GitHub release. Prereleases (`1.0.0-next.0`) go to npm's `next` tag. Other
   edits to that file don't release anything. npm trusts this workflow through
   [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (set on the package's npm settings
-  page: GitHub Actions, `sylamany/solark`, `release.yml`), so no npm token is stored anywhere.
+  page: GitHub Actions, `sylamany/solark`, `release.yml`, permission "npm stage publish"), so no
+  npm token is stored anywhere.
 
 ## Branches
 

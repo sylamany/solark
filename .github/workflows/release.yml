@@ -2,12 +2,15 @@ name: Release
 
 # Releasing = changing "version" in packages/cli/package.json on main. When a push to main changes
 # that file and v<version> isn't tagged yet, this runs the type-check, build and fixture + browser
-# test, publishes to npm with provenance, then creates the v<version> tag and GitHub release.
-# Nothing is published if a check fails, and the tag is only created after a successful publish,
-# so re-running a failed release is safe. Prereleases (e.g. 1.0.0-next.0) go to npm's "next" tag.
+# test, STAGES the release on npm (with provenance), then creates the v<version> tag and GitHub
+# release. A staged release goes live only after you approve it with 2FA: npmjs.com → solark →
+# Staged, or `npm stage approve <stage-id>`. If you reject it instead, delete the v<version> tag and
+# GitHub release by hand. Nothing is staged if a check fails, and the tag is only created after
+# staging succeeds, so re-running a failed release is safe. Prereleases (e.g. 1.0.0-next.0) go to
+# npm's "next" tag.
 # npm trusts this workflow through Trusted Publishing (npmjs.com → solark → Settings → Trusted
-# Publisher: GitHub Actions, sylamany/solark, release.yml), so no npm token is stored anywhere; it
-# also adds provenance. Needs npm 11.5.1 or newer.
+# Publisher: GitHub Actions, sylamany/solark, release.yml, permission "npm stage publish"), so no
+# npm token is stored anywhere. Staging needs npm 11.15.0 or newer.
 on:
   push:
     branches: [main]
@@ -61,14 +64,14 @@ jobs:
       - if: steps.version.outputs.new == 'true'
         run: bun scripts/test-fixture.ts --browser
 
-      - name: npm with Trusted Publishing support
+      - name: npm with staged publishing (11.15.0+)
         if: steps.version.outputs.new == 'true'
         run: npm install -g npm@latest && npm --version
 
-      - name: Publish to npm
+      - name: Stage on npm
         if: steps.version.outputs.new == 'true'
         working-directory: packages/cli
-        run: npm publish --provenance --access public --tag "${{ steps.version.outputs.npm_tag }}"
+        run: npm stage publish . --provenance --access public --tag "${{ steps.version.outputs.npm_tag }}"
 
       - name: Tag and GitHub release
         if: steps.version.outputs.new == 'true'
@@ -76,4 +79,11 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           prerelease=""; [ "${{ steps.version.outputs.npm_tag }}" = "next" ] && prerelease="--prerelease"
-          gh release create "v$VERSION" --target "$GITHUB_SHA" --generate-notes $prerelease --title "solark v$VERSION"
+          note="> On npm this version is staged: it goes live once approved at https://www.npmjs.com/package/solark (or \`npm stage approve <stage-id>\`)."
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --generate-notes --notes "$note" $prerelease --title "solark v$VERSION"
+          {
+            echo "### solark v$VERSION is staged on npm"
+            echo
+            echo "Approve it to make it live: npmjs.com → solark → Staged, or \`npm stage list solark\` then \`npm stage approve <stage-id>\` (needs your 2FA)."
+            echo "If you reject it, delete the \`v$VERSION\` tag and GitHub release."
+          } >> "$GITHUB_STEP_SUMMARY"
