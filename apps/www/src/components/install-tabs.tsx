@@ -11,9 +11,13 @@ const RUNNERS = [
 ] as const
 
 /** A command shown for each package manager, bun first. */
-export function InstallTabs(props: { command?: string; packages?: string[] }) {
+export function InstallTabs(props: { command?: string; packages?: string[]; run?: string }) {
   const line = (r: (typeof RUNNERS)[number]) =>
-    props.packages ? `${r.add} ${props.packages.join(" ")}` : `${r.run} solark ${props.command}`
+    props.packages
+      ? `${r.add} ${props.packages.join(" ")}`
+      : props.run
+        ? `${r.run} ${props.run}`
+        : `${r.run} solark ${props.command}`
   return (
     <Tabs defaultValue="bun" class="gap-0 overflow-hidden rounded-lg border">
       <TabsList class="bg-muted/40 h-10 w-full justify-start rounded-none border-b px-2">

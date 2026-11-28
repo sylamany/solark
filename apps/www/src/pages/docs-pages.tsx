@@ -51,20 +51,37 @@ export function InstallationPage() {
       <PageHeader title="Installation" description="Set up a Vite + SolidJS project with bun and add your first component." />
       <Steps>
         <Step title="Create a project">
-          <CodeBlock code={"bun create vite@latest my-app -- --template solid-ts\ncd my-app"} />
+          <P>
+            A Vite + Solid 1.9 project with Tailwind CSS v4 already set up. Pick the default answers
+            to its questions:
+          </P>
+          <InstallTabs run="create-solid@latest my-app --vanilla --template with-tailwindcss --ts" />
+          <CodeBlock code={"cd my-app\nbun install"} class="mt-3" />
+          <P class="text-muted-foreground text-sm">
+            Don't use <Code>create vite --template solid-ts</Code> for now: it creates a Solid 2
+            project, which solark doesn't support yet (see the note at the end).
+          </P>
         </Step>
-        <Step title="Add Tailwind CSS">
+        <Step title="Tailwind CSS (own project only)">
+          <P>
+            The template above already includes Tailwind. For a project of your own, add it and put
+            this line at the top of your global CSS file:
+          </P>
           <CodeBlock code={"bun add tailwindcss @tailwindcss/vite"} />
-          <P>Replace everything in <Code>src/index.css</Code> with:</P>
-          <CodeBlock code={'@import "tailwindcss";'} title="src/index.css" />
+          <CodeBlock code={'@import "tailwindcss";'} title="src/index.css" class="mt-3" />
+          <P>and add <Code>tailwindcss()</Code> to the plugins in <Code>vite.config.ts</Code>.</P>
         </Step>
         <Step title="Add an import alias">
           <P>Add a path alias to <Code>tsconfig.json</Code> (and <Code>tsconfig.app.json</Code> if you have one):</P>
           <CodeBlock
             title="tsconfig.json"
-            code={'{\n  "compilerOptions": {\n    "baseUrl": ".",\n    "paths": { "~/*": ["./src/*"] }\n  }\n}'}
+            code={'{\n  "compilerOptions": {\n    "paths": { "~/*": ["./src/*"] }\n  }\n}'}
           />
-          <P>And the same alias in <Code>vite.config.ts</Code>:</P>
+          <P>
+            And the same alias in <Code>vite.config.ts</Code>. It uses Node's <Code>path</Code>, so add
+            Node's types if your project doesn't have them:
+          </P>
+          <CodeBlock code={"bun add -d @types/node"} />
           <CodeBlock
             title="vite.config.ts"
             code={`import path from "node:path"
@@ -95,8 +112,9 @@ export default function App() {
         </Step>
       </Steps>
       <P class="mt-10 text-muted-foreground text-sm">
-        Supported: SolidJS 1.9 with Tailwind CSS v4. Solid 2 isn't supported yet (Ark UI and the
-        Vite plugin still target Solid 1).
+        Supported: SolidJS 1.7 or newer 1.x (tested on 1.7, 1.8 and 1.9) with Tailwind CSS v4. Solid 2 isn't supported
+        yet: the Solid 2 version of Ark UI (v6) hasn't been published. solark will move to Solid 2
+        once it is.
       </P>
     </div>
   )

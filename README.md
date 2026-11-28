@@ -25,11 +25,18 @@ solark diff            # your copies vs the registry
 solark build           # build your own registry.json into installable items
 ```
 
-Once published: `bunx solark add button`. The CLI runs on bun and installs packages with the
-project's own package manager (bun when it can't tell).
+Once published: `bunx solark add button` (or `npx`, `pnpm dlx`, `yarn dlx`). The CLI runs on
+Node or bun and installs packages with the project's own package manager, picked from its lockfile
+(bun when there is none).
 
-Supported: SolidJS 1.9 with Tailwind CSS v4. Solid 2 isn't supported yet (Ark UI and
-vite-plugin-solid still target Solid 1). `tailwind.prefix` is only partly supported.
+Supported: SolidJS 1.7 or newer 1.x (tested on 1.7.0, 1.7.12, 1.8.23 and 1.9.20) with Tailwind
+CSS v4. Solid 1.6 and older build but crash at runtime, so `solark init` stops on them. Solid 2
+isn't supported yet: the Solid 2 version of Ark UI (v6) isn't published; the `solid-2` branch is
+ready for it (see "Branches" below). `tailwind.prefix` is only partly supported.
+
+The quickest start is `bunx create-solid@latest my-app --vanilla --template with-tailwindcss --ts`
+(Solid 1.9 with Tailwind already set up). `create vite --template solid-ts` now creates a Solid 2
+project.
 
 ## Layout (mirrors shadcn)
 
@@ -50,7 +57,22 @@ bun install
 bun run build          # registry → CLI → docs site (written to dist/)
 bun run typecheck      # CLI + registry + site
 bun run test:fixture   # sample Vite + Solid app: init, add --all, type-check, bundle, diff
+bun run test:fixture -- --browser          # …then use every component in headless Firefox
+bun run test:fixture -- --solid "~1.7.0"   # try another solid-js version
 ```
+
+CI (`.github/workflows/ci.yml`) runs the type-check and build, then the fixture test with
+`--browser` on Solid 1.7 and 1.9, on every push and pull request.
+
+## Branches
+
+| Branch    | What it is |
+| --------- | ---------- |
+| `main`    | Solid 1.x (1.7+) with Ark UI v5. What users get. All normal work happens here. |
+| `solid-2` | `main` ported to Solid 2 with Ark UI v6. Waiting for Ark UI v6 to be published on npm. |
+
+Keep `solid-2` current by merging `main` into it regularly. The `solid-2` branch's README section
+explains the port and how to switch the day Ark UI v6 is published.
 
 ## Open the docs site
 
