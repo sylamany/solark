@@ -47,6 +47,18 @@ async function waitFor(output: () => string, text: string | RegExp, ms: number, 
   throw new Error(`Timed out waiting for ${what}:\n${output().slice(-1000)}`)
 }
 
+/** Wait until `url` responds, or fail after `ms` (showing the server's output). */
+async function waitForHttp(url: string, ms: number, output: () => string) {
+  const end = Date.now() + ms
+  while (Date.now() < end) {
+    try {
+      if ((await fetch(url)).ok) return
+    } catch {}
+    await sleep(200)
+  }
+  throw new Error(`Timed out waiting for ${url}:\n${output().slice(-1000)}`)
+}
+
 function start(cmd: string, args: string[], cwd?: string) {
   const child = spawn(cmd, args, { cwd, stdio: ["ignore", "pipe", "pipe"] })
   let out = ""
@@ -126,7 +138,9 @@ try {
   const previewPort = await freePort()
   const preview = start("bun", ["x", "vite", "preview", "--port", String(previewPort), "--strictPort", "--host", "127.0.0.1"], dir)
   children.push(preview.child)
-  await waitFor(preview.output, `:${previewPort}`, 30_000, "vite preview")
+  // Wait for the server to answer rather than parsing its output: CI colours vite's log, which
+  // splits the port number with ANSI codes.
+  await waitForHttp(`http://127.0.0.1:${previewPort}/`, 30_000, preview.output)
 
   const bidiPort = await freePort()
   const firefox = start(findFirefox(), ["--headless", "--no-remote", "--profile", profile, "--remote-debugging-port", String(bidiPort), "about:blank"])
