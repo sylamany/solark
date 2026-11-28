@@ -1,0 +1,7 @@
+name: Not allowed (guard test)
+on: workflow_dispatch
+jobs:
+  noop:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "this file should be blocked by the workflow guard"
