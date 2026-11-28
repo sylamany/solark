@@ -5,6 +5,9 @@ import { z } from "zod"
  * The only difference is the framework: files are SolidJS + Ark UI.
  */
 
+/** The docs site; it also serves the registry (/r) and the JSON schemas (/schema.json, /schema/*). */
+export const SITE_URL = "https://sylamany.github.io/solark"
+
 export const registryItemTypeSchema = z.enum([
   "registry:lib",
   "registry:block",

@@ -3,7 +3,7 @@ import path from "node:path"
 
 import { Command } from "commander"
 
-import { registrySchema, type RegistryIndex, type RegistryItem } from "../registry/schema"
+import { registrySchema, type RegistryIndex, type RegistryItem, SITE_URL } from "../registry/schema"
 import { handleError, logger } from "../utils/logger"
 
 export interface BuildOptions {
@@ -28,7 +28,7 @@ export function buildRegistry(opts: BuildOptions): { items: number; output: stri
   const index: RegistryIndex = []
   for (const item of registry.items) {
     const built: RegistryItem = {
-      $schema: "https://solark.local/schema/registry-item.json",
+      $schema: `${SITE_URL}/schema/registry-item.json`,
       ...item,
       files: (item.files ?? []).map((file) => {
         const abs = path.resolve(opts.cwd, file.path)

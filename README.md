@@ -4,6 +4,8 @@ Copy-in UI components for **SolidJS**, built on **Ark UI**, styled with **Tailwi
 and managed with **bun**. It works like shadcn/ui: a CLI copies each component's source into
 your project, so you own it. A docs site (like shadcn's) shows every component live.
 
+**Docs and live examples:** https://sylamany.github.io/solark (the registry is served at `/r`).
+
 ## Use it
 
 The package isn't on npm yet, so link it once from this folder:
@@ -63,6 +65,17 @@ bun run test:fixture -- --solid "~1.7.0"   # try another solid-js version
 
 CI (`.github/workflows/ci.yml`) runs the type-check and build, then the fixture test with
 `--browser` on Solid 1.7 and 1.9, on every push and pull request.
+
+## Releasing
+
+- **Docs site:** every push to `main` builds and publishes it to GitHub Pages
+  (`.github/workflows/pages.yml`). One-time setup: Settings → Pages → Source: "GitHub Actions";
+  Pages needs the repository to be public (or a paid plan).
+- **CLI on npm:** set `version` in `packages/cli/package.json`, commit, then
+  `git tag v0.1.0 && git push origin v0.1.0`. `.github/workflows/release.yml` checks the tag matches,
+  runs the type-check, build and fixture + browser test, then publishes with npm provenance and
+  creates a GitHub release. One-time setup: an npm access token saved as the repository secret
+  `NPM_TOKEN`.
 
 ## Branches
 

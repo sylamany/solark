@@ -1,5 +1,5 @@
 {
-  "$schema": "https://solark.local/schema/registry-item.json",
+  "$schema": "https://sylamany.github.io/solark/schema/registry-item.json",
   "name": "dialog-demo",
   "type": "registry:example",
   "description": "An example of dialog.",

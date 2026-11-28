@@ -1,11 +1,11 @@
 import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
 
-import { rawConfigSchema, type Config, type RawConfig } from "../registry/schema"
+import { rawConfigSchema, SITE_URL, type Config, type RawConfig } from "../registry/schema"
 import { resolveAlias } from "./resolve-alias"
 
 export const CONFIG_FILE = "components.json"
-export const CONFIG_SCHEMA_URL = "https://solark.local/schema.json"
+export const CONFIG_SCHEMA_URL = `${SITE_URL}/schema.json`
 
 export function getRawConfig(cwd: string): RawConfig | null {
   const file = path.join(cwd, CONFIG_FILE)

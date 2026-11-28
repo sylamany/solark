@@ -1,0 +1,50 @@
+name: Release
+
+# Push a version tag to publish the CLI to npm:
+#   1. set "version" in packages/cli/package.json (e.g. 0.1.0) and commit it
+#   2. git tag v0.1.0 && git push origin v0.1.0
+# The tag must match the version. Tests run first; nothing is published if they fail.
+# One-time setup: an npm access token (Automation or granular, with publish rights) saved as the
+# repository secret NPM_TOKEN (Settings → Secrets and variables → Actions).
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write # the GitHub release
+  id-token: write # npm provenance: proof the package was built from this repository
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Tag matches the CLI version
+        run: |
+          version=$(node -p "require('./packages/cli/package.json').version")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match packages/cli/package.json version $version"
+            exit 1
+          fi
+
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run build:registry && bun run build:cli
+      - run: bun scripts/test-fixture.ts --browser
+
+      - name: Publish to npm
+        working-directory: packages/cli
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --generate-notes --title "solark $GITHUB_REF_NAME"
