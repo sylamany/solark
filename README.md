@@ -71,11 +71,12 @@ CI (`.github/workflows/ci.yml`) runs the type-check and build, then the fixture 
 - **Docs site:** every push to `main` builds and publishes it to GitHub Pages
   (`.github/workflows/pages.yml`). One-time setup: Settings → Pages → Source: "GitHub Actions";
   Pages needs the repository to be public (or a paid plan).
-- **CLI on npm:** set `version` in `packages/cli/package.json`, commit, then
-  `git tag v0.1.0 && git push origin v0.1.0`. `.github/workflows/release.yml` checks the tag matches,
-  runs the type-check, build and fixture + browser test, then publishes with npm provenance and
-  creates a GitHub release. One-time setup: an npm access token saved as the repository secret
-  `NPM_TOKEN`.
+- **CLI on npm:** change `version` in `packages/cli/package.json` and push it to `main`. The release
+  workflow (`.github/workflows/release.yml`) sees a version that has no `v<version>` tag yet, runs the
+  type-check, build and fixture + browser test, publishes to npm with provenance, then creates the
+  `v<version>` tag and a GitHub release. Prereleases (`1.0.0-next.0`) go to npm's `next` tag. Other
+  edits to that file don't release anything. One-time setup: an npm access token saved as the
+  repository secret `NPM_TOKEN`; provenance needs the repository to be public.
 
 ## Branches
 

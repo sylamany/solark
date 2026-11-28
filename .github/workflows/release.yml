@@ -1,50 +1,76 @@
 name: Release
 
-# Push a version tag to publish the CLI to npm:
-#   1. set "version" in packages/cli/package.json (e.g. 0.1.0) and commit it
-#   2. git tag v0.1.0 && git push origin v0.1.0
-# The tag must match the version. Tests run first; nothing is published if they fail.
-# One-time setup: an npm access token (Automation or granular, with publish rights) saved as the
-# repository secret NPM_TOKEN (Settings → Secrets and variables → Actions).
+# Releasing = changing "version" in packages/cli/package.json on main. When a push to main changes
+# that file and v<version> isn't tagged yet, this runs the type-check, build and fixture + browser
+# test, publishes to npm with provenance, then creates the v<version> tag and GitHub release.
+# Nothing is published if a check fails, and the tag is only created after a successful publish,
+# so re-running a failed release is safe. Prereleases (e.g. 1.0.0-next.0) go to npm's "next" tag.
+# One-time setup: an npm access token with publish rights saved as the repository secret NPM_TOKEN
+# (Settings → Secrets and variables → Actions). Provenance needs a public repository.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths: [packages/cli/package.json]
+  workflow_dispatch:
 
 permissions:
-  contents: write # the GitHub release
+  contents: write # the tag and GitHub release
   id-token: write # npm provenance: proof the package was built from this repository
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
-  publish:
+  release:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-      - uses: actions/setup-node@v4
+        with:
+          fetch-depth: 0 # all tags, to tell whether this version is released
+
+      - name: Is this version new?
+        id: version
+        run: |
+          version=$(node -p "require('./packages/cli/package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "::notice::v$version is already released; nothing to do."
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+            case "$version" in *-*) echo "npm_tag=next" >> "$GITHUB_OUTPUT" ;; *) echo "npm_tag=latest" >> "$GITHUB_OUTPUT" ;; esac
+          fi
+
+      - if: steps.version.outputs.new == 'true'
+        uses: oven-sh/setup-bun@v2
+      - if: steps.version.outputs.new == 'true'
+        uses: actions/setup-node@v4
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
 
-      - name: Tag matches the CLI version
-        run: |
-          version=$(node -p "require('./packages/cli/package.json').version")
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME doesn't match packages/cli/package.json version $version"
-            exit 1
-          fi
-
-      - run: bun install --frozen-lockfile
-      - run: bun run typecheck
-      - run: bun run build:registry && bun run build:cli
-      - run: bun scripts/test-fixture.ts --browser
+      - if: steps.version.outputs.new == 'true'
+        run: bun install --frozen-lockfile
+      - if: steps.version.outputs.new == 'true'
+        run: bun run typecheck
+      - if: steps.version.outputs.new == 'true'
+        run: bun run build:registry && bun run build:cli
+      - if: steps.version.outputs.new == 'true'
+        run: bun scripts/test-fixture.ts --browser
 
       - name: Publish to npm
+        if: steps.version.outputs.new == 'true'
         working-directory: packages/cli
-        run: npm publish --provenance --access public
+        run: npm publish --provenance --access public --tag "${{ steps.version.outputs.npm_tag }}"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
-      - name: GitHub release
+      - name: Tag and GitHub release
+        if: steps.version.outputs.new == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --generate-notes --title "solark $GITHUB_REF_NAME"
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          prerelease=""; [ "${{ steps.version.outputs.npm_tag }}" = "next" ] && prerelease="--prerelease"
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --generate-notes $prerelease --title "solark v$VERSION"
