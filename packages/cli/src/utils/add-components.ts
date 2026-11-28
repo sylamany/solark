@@ -24,6 +24,8 @@ export interface AddResult {
   dependencies: string[]
   devDependencies: string[]
   css: { file: string; changed: boolean } | null
+  /** Install commands that failed; the caller should exit non-zero. */
+  failedInstalls: string[]
 }
 
 const interactive = () => process.stdout.isTTY === true
@@ -43,6 +45,7 @@ export async function addComponents(
 
   const files = await updateFiles(items, config, opts)
 
+  const failedInstalls: string[] = []
   const deps = missingDependencies(cwd, items.flatMap((i) => i.dependencies ?? []))
   const devDeps = missingDependencies(cwd, items.flatMap((i) => i.devDependencies ?? []))
   if (!opts.dryRun && !opts.skipInstall) {
@@ -57,7 +60,11 @@ export async function addComponents(
       if (res.ok) sp?.stop(`Installed ${list.join(", ")}`)
       else {
         sp?.error("Installing dependencies failed")
-        logger.warn(`${res.command} failed:\n${res.output.trim().slice(-2000)}`)
+        failedInstalls.push(res.command)
+        logger.error(
+          `${res.command} failed:\n${res.output.slice(-2000)}\n\n` +
+            `The component files were written, but these packages are missing. Fix the error above, then run:\n  ${res.command}`
+        )
       }
     }
   }
@@ -71,8 +78,9 @@ export async function addComponents(
       })
     : null
 
-  if (!opts.silent) report({ items, files, dependencies: deps, devDependencies: devDeps, css }, cwd, opts)
-  return { items, files, dependencies: deps, devDependencies: devDeps, css }
+  const result = { items, files, dependencies: deps, devDependencies: devDeps, css, failedInstalls }
+  if (!opts.silent) report(result, cwd, opts)
+  return result
 }
 
 function report(result: AddResult, cwd: string, opts: AddOptions) {

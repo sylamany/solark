@@ -70,7 +70,7 @@ export const add = new Command()
         }
       }
 
-      await addComponents(names, config, {
+      const result = await addComponents(names, config, {
         registry: opts.registry,
         overwrite: opts.overwrite,
         yes: opts.yes,
@@ -78,6 +78,7 @@ export const add = new Command()
         skipInstall: !opts.install,
         silent: opts.silent,
       })
+      if (result.failedInstalls.length) process.exitCode = 1
     } catch (e) {
       handleError(e)
     }

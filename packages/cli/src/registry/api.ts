@@ -33,17 +33,21 @@ export function getRegistrySource(explicit?: string, fromConfig?: string): strin
 
 const isUrl = (s: string) => /^https?:\/\//.test(s)
 
+/** A registry file that doesn't exist (missing file or HTTP 404). */
+export class RegistryNotFoundError extends Error {}
+
 async function readJson(source: string, rel: string): Promise<unknown> {
   if (isUrl(source)) {
     const url = new URL(rel, source.endsWith("/") ? source : `${source}/`)
     const res = await fetch(url)
+    if (res.status === 404) throw new RegistryNotFoundError(`Not found in registry: ${url}`)
     if (!res.ok) {
       throw new Error(`Registry request failed: ${res.status} ${res.statusText} (${url})`)
     }
     return res.json()
   }
   const file = path.resolve(source, rel)
-  if (!existsSync(file)) throw new Error(`Not found in registry: ${file}`)
+  if (!existsSync(file)) throw new RegistryNotFoundError(`Not found in registry: ${file}`)
   return JSON.parse(readFileSync(file, "utf8"))
 }
 
@@ -65,13 +69,39 @@ export async function getRegistryItem(
   } else if (nameOrUrl.endsWith(".json")) {
     json = JSON.parse(readFileSync(path.resolve(nameOrUrl), "utf8"))
   } else {
-    json = await readJson(source, `styles/${style}/${nameOrUrl}.json`)
+    try {
+      json = await readJson(source, `styles/${style}/${nameOrUrl}.json`)
+    } catch (e) {
+      if (!(e instanceof RegistryNotFoundError)) throw e
+      throw new RegistryNotFoundError(
+        `"${nameOrUrl}" isn't in the registry (${source}). Run "solark list" to see what's available.`
+      )
+    }
   }
   const parsed = registryItemSchema.safeParse(json)
   if (!parsed.success) {
     throw new Error(`"${nameOrUrl}" is not a valid registry item: ${parsed.error.message}`)
   }
   return parsed.data
+}
+
+/**
+ * A bare name missing from a custom registry falls back to the registry bundled with the CLI, so
+ * third-party items can depend on solark's own components ("card", "utils") by name.
+ */
+async function getItemWithFallback(source: string, name: string, style: string) {
+  try {
+    return await getRegistryItem(source, name, style)
+  } catch (e) {
+    const bundled = bundledRegistry()
+    const bareName = !isUrl(name) && !name.endsWith(".json")
+    if (!(e instanceof RegistryNotFoundError) || !bareName || path.resolve(source) === bundled) throw e
+    try {
+      return await getRegistryItem(bundled, name, style)
+    } catch {
+      throw e
+    }
+  }
 }
 
 /**
@@ -90,7 +120,7 @@ export async function resolveRegistryTree(
   async function visit(name: string) {
     if (done.has(name) || visiting.has(name)) return
     visiting.add(name)
-    const item = await getRegistryItem(source, name, style)
+    const item = await getItemWithFallback(source, name, style)
     for (const dep of item.registryDependencies ?? []) await visit(dep)
     visiting.delete(name)
     done.add(name)

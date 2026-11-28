@@ -53,18 +53,19 @@ function findCssFile(cwd: string): string {
   return existsSync(path.join(cwd, "src")) ? "src/index.css" : "index.css"
 }
 
-function checkViteAlias(cwd: string, prefix: string) {
+function checkViteAlias(cwd: string, prefix: string): boolean {
   const vite = readdirSync(cwd).find((f) => /^vite\.config\.(t|j|mt|mj)s$/.test(f)) ??
     readdirSync(cwd).find((f) => /^app\.config\.(t|j)s$/.test(f))
-  if (!vite) return
+  if (!vite) return false
   const content = readFileSync(path.join(cwd, vite), "utf8")
-  if (content.includes("alias") || content.includes("tsconfigPaths") || vite.startsWith("app.config")) return
+  if (content.includes("alias") || content.includes("tsconfigPaths") || vite.startsWith("app.config")) return false
   logger.warn(
     `${vite} has no import alias. Add one so "${prefix}/..." imports resolve:\n\n` +
       highlighter.dim(
-        `  resolve: { alias: { "${prefix}": path.resolve(__dirname, "./src") } }`
+        `  resolve: { alias: { "${prefix}": path.resolve(import.meta.dirname, "./src") } }`
       )
   )
+  return true
 }
 
 export const init = new Command()
@@ -86,6 +87,12 @@ export const init = new Command()
       const ask = process.stdin.isTTY === true && !opts.yes && !opts.defaults
       if (!opts.silent) intro(highlighter.bold("solark init"))
 
+      let warned = false
+      const warn = (message: string) => {
+        warned = true
+        logger.warn(message)
+      }
+
       const pkg = readPackageJson(cwd)
       if (!pkg) {
         logger.error(`No package.json in ${cwd}. Create a Solid project first.`)
@@ -93,24 +100,34 @@ export const init = new Command()
       }
       const deps = { ...pkg.dependencies, ...pkg.devDependencies }
       if (!deps["solid-js"]) {
-        logger.warn("solid-js isn't in package.json. These components are for SolidJS projects.")
+        warn("solid-js isn't in package.json. These components are for SolidJS projects.")
       }
       const major = (range: unknown) => {
         const m = String(range ?? "").match(/(\d+)/)
         return m ? Number(m[1]) : null
       }
       const solidMajor = major(deps["solid-js"])
-      if (solidMajor !== null && solidMajor >= 2) {
-        logger.warn(
-          `This project uses solid-js ${deps["solid-js"]}. These components target Solid 1.9: ` +
-            "Ark UI and vite-plugin-solid don't support Solid 2 yet, so installing may fail. " +
-            'Use "solid-js": "~1.9.9" for now.'
+      const solidMinor = Number(String(deps["solid-js"] ?? "").match(/\d+\.(\d+)/)?.[1] ?? NaN)
+      // Ark UI builds but crashes at runtime on Solid 1.6 and older (tested 1.5.9, 1.6.16).
+      if (solidMajor === 1 && solidMinor < 7) {
+        logger.error(
+          `This project uses solid-js ${deps["solid-js"]}. solark needs Solid 1.7 or newer: ` +
+            'Ark UI crashes on older versions. Update with "solid-js": "~1.9.9".'
         )
+        process.exit(1)
+      }
+      if (solidMajor !== null && solidMajor >= 2) {
+        logger.error(
+          `This project uses solid-js ${deps["solid-js"]}, but solark targets Solid 1.x for now: the ` +
+            "Solid 2 version of Ark UI (v6) isn't published yet. Create a Solid 1 project instead " +
+            '(see the Installation docs), or use "solid-js": "~1.9.9" with "vite-plugin-solid".'
+        )
+        process.exit(1)
       }
       if (!deps["tailwindcss"]) {
-        logger.warn("tailwindcss isn't in package.json. The components are styled with Tailwind CSS v4.")
+        warn("tailwindcss isn't in package.json. The components are styled with Tailwind CSS v4.")
       } else if ((major(deps["tailwindcss"]) ?? 4) < 4) {
-        logger.warn(
+        warn(
           `This project uses tailwindcss ${deps["tailwindcss"]}. The components need Tailwind CSS v4 (CSS-first config).`
         )
       }
@@ -127,9 +144,9 @@ export const init = new Command()
         const detected = getAliasPrefix(cwd)
         let prefix = detected ?? "~"
         if (!detected) {
-          logger.warn(
+          warn(
             `No import alias found in tsconfig.json. Add this to compilerOptions:\n\n` +
-              highlighter.dim(`  "baseUrl": ".",\n  "paths": { "~/*": ["./src/*"] }`)
+              highlighter.dim(`  "paths": { "~/*": ["./src/*"] }`)
           )
         }
         let css = opts.css ?? findCssFile(cwd)
@@ -177,11 +194,11 @@ export const init = new Command()
         }
         writeFileSync(path.join(cwd, CONFIG_FILE), `${JSON.stringify(config, null, 2)}\n`)
         logger.success(`Wrote ${CONFIG_FILE}`)
-        checkViteAlias(cwd, prefix)
+        if (checkViteAlias(cwd, prefix)) warned = true
       }
 
       const resolved = resolveConfigPaths(cwd, config)
-      await addComponents(
+      const result = await addComponents(
         ["index", `theme-${config.tailwind.baseColor}`, ...components],
         resolved,
         {
@@ -192,9 +209,14 @@ export const init = new Command()
           silent: opts.silent,
         }
       )
-      if (!opts.silent) {
+      if (result.failedInstalls.length) {
+        process.exitCode = 1
+        if (!opts.silent) outro(highlighter.error("Setup incomplete: install the missing packages (see above)."))
+      } else if (!opts.silent) {
         outro(
-          `Project ready. Add components with ${highlighter.info("solark add button")}`
+          warned
+            ? `Set up, but check the warnings above. Then add components with ${highlighter.info("solark add button")}`
+            : `Project ready. Add components with ${highlighter.info("solark add button")}`
         )
       }
     } catch (e) {
