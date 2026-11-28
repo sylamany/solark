@@ -74,6 +74,11 @@ CI (`.github/workflows/ci.yml`) runs the type-check and build, then the fixture 
 Keep `solid-2` current by merging `main` into it regularly. The `solid-2` branch's README section
 explains the port and how to switch the day Ark UI v6 is published.
 
+The "Ark UI v6 watch" workflow (`.github/workflows/ark-v6-watch.yml`) checks npm daily. Once Ark UI
+v6 with Solid 2 support is published, it pins it on a copy of `solid-2`, runs the full test suite
+and opens a pull request into `main` with the results. You can also run it by hand from the
+Actions tab.
+
 ## Open the docs site
 
 A small TypeScript script serves the built site and opens your browser:
