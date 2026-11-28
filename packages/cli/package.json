@@ -1,6 +1,6 @@
 {
   "name": "solark",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Add Ark UI powered SolidJS components to your project.",
   "type": "module",
   "license": "MIT",
@@ -25,7 +25,7 @@
     "registry"
   ],
   "bin": {
-    "solark": "./dist/index.js"
+    "solark": "dist/index.js"
   },
   "files": [
     "dist",

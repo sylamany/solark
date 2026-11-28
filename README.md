@@ -8,28 +8,23 @@ your project, so you own it. A docs site (like shadcn's) shows every component l
 
 ## Use it
 
-The package isn't on npm yet, so link it once from this folder:
+Inside any Solid + Tailwind v4 project ([npm package](https://www.npmjs.com/package/solark)):
 
 ```bash
-bun install && bun run build
-cd packages/cli && bun link     # puts the `solark` command on your PATH
+npx solark init            # components.json, theme variables, cn() helper, base packages
+npx solark add button dialog select
+npx solark add --all
+npx solark list            # what's available (● = installed here)
+npx solark view button     # the registry JSON before adding it
+npx solark diff            # your copies vs the registry
+npx solark build           # build your own registry.json into installable items
 ```
 
-Then, inside any Solid + Tailwind v4 project:
+`bunx`, `pnpm dlx` and `yarn dlx` work too. The CLI runs on Node or bun and installs packages with
+the project's own package manager, picked from its lockfile (bun when there is none).
 
-```bash
-solark init            # components.json, theme variables, cn() helper, base packages
-solark add button dialog select
-solark add --all
-solark list            # what's available (● = installed here)
-solark view button     # the registry JSON before adding it
-solark diff            # your copies vs the registry
-solark build           # build your own registry.json into installable items
-```
-
-Once published: `bunx solark add button` (or `npx`, `pnpm dlx`, `yarn dlx`). The CLI runs on
-Node or bun and installs packages with the project's own package manager, picked from its lockfile
-(bun when there is none).
+To work on the CLI itself, link your local copy instead: `bun run build`, then
+`cd packages/cli && bun link` puts `solark` on your PATH.
 
 Supported (this `solid-2` branch): Solid 2 (`solid-js` and `@solidjs/web` ^2, with
 `@solidjs/vite-plugin`), Ark UI v6 and Tailwind CSS v4. `solark init` stops on Solid 1 projects and
@@ -97,10 +92,14 @@ CI (`.github/workflows/ci.yml`) runs the type-check and build, then the fixture 
   Pages needs the repository to be public (or a paid plan).
 - **CLI on npm:** change `version` in `packages/cli/package.json` and push it to `main`. The release
   workflow (`.github/workflows/release.yml`) sees a version that has no `v<version>` tag yet, runs the
-  type-check, build and fixture + browser test, publishes to npm with provenance, then creates the
-  `v<version>` tag and a GitHub release. Prereleases (`1.0.0-next.0`) go to npm's `next` tag. Other
-  edits to that file don't release anything. One-time setup: an npm access token saved as the
-  repository secret `NPM_TOKEN`; provenance needs the repository to be public.
+  type-check, build and fixture + browser test, **stages** the release on npm (with provenance),
+  then creates the `v<version>` tag and a GitHub release. The staged version goes live once you
+  approve it with 2FA: npmjs.com → solark → Staged, or `npm stage approve <stage-id>`. If you
+  reject it, delete the tag and GitHub release. Prereleases (`1.0.0-next.0`) go to npm's `next` tag. Other
+  edits to that file don't release anything. npm trusts this workflow through
+  [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (set on the package's npm settings
+  page: GitHub Actions, `sylamany/solark`, `release.yml`, permission "npm stage publish"), so no
+  npm token is stored anywhere.
 
 ## Branches
 
