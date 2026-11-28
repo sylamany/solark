@@ -1,4 +1,4 @@
-import { For } from "solid-js"
+import { createSignal, For } from "solid-js"
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/default/ui/tabs"
 import { CopyButton } from "./code-block"
@@ -10,7 +10,29 @@ const RUNNERS = [
   { id: "yarn", run: "yarn dlx", add: "yarn add" },
 ] as const
 
-/** A command shown for each package manager, bun first. */
+type Runner = (typeof RUNNERS)[number]["id"]
+const STORAGE_KEY = "solark-package-manager"
+
+function storedRunner(): Runner {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY)
+    if (RUNNERS.some((r) => r.id === saved)) return saved as Runner
+  } catch {}
+  return "bun"
+}
+
+/** One choice for every InstallTabs on the site, remembered between visits. */
+const [runner, setRunner] = createSignal<Runner>(storedRunner())
+
+function chooseRunner(id: string) {
+  if (!RUNNERS.some((r) => r.id === id)) return
+  setRunner(id as Runner)
+  try {
+    localStorage.setItem(STORAGE_KEY, id)
+  } catch {}
+}
+
+/** A command shown for each package manager; picking one switches every block on the site. */
 export function InstallTabs(props: { command?: string; packages?: string[]; run?: string }) {
   const line = (r: (typeof RUNNERS)[number]) =>
     props.packages
@@ -19,7 +41,11 @@ export function InstallTabs(props: { command?: string; packages?: string[]; run?
         ? `${r.run} ${props.run}`
         : `${r.run} solark ${props.command}`
   return (
-    <Tabs defaultValue="bun" class="gap-0 overflow-hidden rounded-lg border">
+    <Tabs
+      value={runner()}
+      onValueChange={(d) => chooseRunner(d.value)}
+      class="gap-0 overflow-hidden rounded-lg border"
+    >
       <TabsList class="bg-muted/40 h-10 w-full justify-start rounded-none border-b px-2">
         <For each={RUNNERS}>
           {(r) => (
