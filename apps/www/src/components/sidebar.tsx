@@ -1,4 +1,4 @@
-import { createSignal, For, onCleanup, onMount } from "solid-js"
+import { createSignal, For, onCleanup, onSettled } from "solid-js"
 
 import { cn } from "@/registry/default/lib/utils"
 import { docs } from "../lib/docs"
@@ -31,7 +31,7 @@ export function Sidebar() {
   const [more, setMore] = createSignal(false)
   let list!: HTMLDivElement
   const update = () => setMore(list.scrollTop + list.clientHeight < list.scrollHeight - 1)
-  onMount(() => {
+  onSettled(() => {
     update()
     // Fires when the window resizes.
     const observer = new ResizeObserver(update)

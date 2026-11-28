@@ -4,30 +4,41 @@ on:
   push:
   pull_request:
 
+# On the solid-2 branch the dependencies only resolve once Ark UI v6 (the Solid 2 version) is on
+# npm. Until then each job reports that and stops; see "The solid-2 branch" in the README.
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
-      - run: bun run typecheck
-      - run: bun run build
+      - id: ark
+        run: |
+          if bun scripts/check-ark-v6.ts; then echo "ready=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::Ark UI v6 isn't on npm yet; skipping until it is."; fi
+      - if: steps.ark.outputs.ready == 'true'
+        run: bun install --frozen-lockfile
+      - if: steps.ark.outputs.ready == 'true'
+        run: bun run typecheck
+      - if: steps.ark.outputs.ready == 'true'
+        run: bun run build
 
-  # init + add --all in a sample app, type-check, bundle, then use every component in Firefox,
-  # on the oldest and newest Solid versions solark supports.
+  # init + add --all in a Solid 2 sample app, type-check, bundle, then use every component in Firefox.
   fixture:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        solid: ["~1.7.0", "~1.9.9"]
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: bun install --frozen-lockfile
-      - run: bun run build:registry && bun run build:cli
-      - run: bun scripts/test-fixture.ts --solid "${{ matrix.solid }}" --browser
+      - id: ark
+        run: |
+          if bun scripts/check-ark-v6.ts; then echo "ready=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::Ark UI v6 isn't on npm yet; skipping until it is."; fi
+      - if: steps.ark.outputs.ready == 'true'
+        run: bun install --frozen-lockfile
+      - if: steps.ark.outputs.ready == 'true'
+        run: bun run build:registry && bun run build:cli
+      - if: steps.ark.outputs.ready == 'true'
+        run: bun scripts/test-fixture.ts --browser

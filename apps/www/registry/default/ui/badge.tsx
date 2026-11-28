@@ -1,6 +1,6 @@
 import { ark, type HTMLArkProps } from "@ark-ui/solid/factory"
 import { cva, type VariantProps } from "class-variance-authority"
-import { splitProps } from "solid-js"
+import { omit } from "solid-js"
 
 import { cn } from "@/registry/default/lib/utils"
 
@@ -28,12 +28,12 @@ const badgeVariants = cva(
 type BadgeProps = HTMLArkProps<"span"> & VariantProps<typeof badgeVariants>
 
 function Badge(props: BadgeProps) {
-  const [local, others] = splitProps(props, ["class", "variant"])
+  const others = omit(props, "class", "variant")
 
   return (
     <ark.span
       data-slot="badge"
-      class={cn(badgeVariants({ variant: local.variant }), local.class)}
+      class={cn(badgeVariants({ variant: props.variant }), props.class)}
       {...others}
     />
   )

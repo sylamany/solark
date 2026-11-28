@@ -1,5 +1,5 @@
 import type { Component } from "solid-js"
-import { Dynamic } from "solid-js/web"
+import { Dynamic } from "@solidjs/web"
 
 import { cn } from "@/registry/default/lib/utils"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/default/ui/tabs"

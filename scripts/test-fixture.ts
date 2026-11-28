@@ -1,7 +1,7 @@
 // End-to-end test: copy the sample Solid app, run `init` and `add --all` with the built CLI,
 // drop in a page that uses every component, then type-check and bundle it.
-// Flags: --solid <range> (solid-js version), --browser (also test the built app in Firefox),
-// --keep-modules (reuse the sample app's node_modules).
+// Flags: --solid <range> (solid-js version), --ark <version|file.tgz> (Ark UI to use),
+// --browser (also test the built app in Firefox), --keep-modules (reuse node_modules).
 import { spawnSync, type SpawnSyncOptions } from "node:child_process"
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import path from "node:path"
@@ -62,6 +62,15 @@ if (solidRange) {
 }
 
 run("bun install (sample app)", "bun", ["install"])
+
+// --ark <spec>: install this @ark-ui/solid first (a version, or a local .tgz built from Ark's v6
+// branch while v6 isn't on npm). The CLI then sees it's installed and leaves it alone.
+const arkArg = process.argv.indexOf("--ark")
+const arkSpec = arkArg > 0 ? process.argv[arkArg + 1] : undefined
+if (arkSpec) {
+  const spec = /^[.~/]/.test(arkSpec) || arkSpec.endsWith(".tgz") ? path.resolve(arkSpec) : `@ark-ui/solid@${arkSpec}`
+  run(`install Ark UI (${arkSpec})`, "bun", ["add", spec])
+}
 run("solark init", "bun", [cli, "init", "--yes"])
 check("components.json written", existsSync(path.join(work, "components.json")))
 const css = readFileSync(path.join(work, "src/index.css"), "utf8")
@@ -73,7 +82,7 @@ run("solark add --all", "bun", [cli, "add", "--all", "--yes"])
 const button = readFileSync(path.join(work, "src/components/ui/button.tsx"), "utf8")
 check("imports rewritten to ~/lib/utils", button.includes('from "~/lib/utils"') && !button.includes("@/registry"))
 const pkg = JSON.parse(readFileSync(path.join(work, "package.json"), "utf8"))
-for (const dep of ["@ark-ui/solid", "clsx", "tailwind-merge", "class-variance-authority", "lucide-solid", "tw-animate-css"]) {
+for (const dep of ["@ark-ui/solid", "clsx", "tailwind-merge", "class-variance-authority", "@lucide/solid", "tw-animate-css"]) {
   check(`dependency ${dep} installed`, !!pkg.dependencies?.[dep])
 }
 

@@ -1,10 +1,10 @@
-import { createSignal, onCleanup, onMount } from "solid-js"
+import { createSignal, onCleanup, onSettled } from "solid-js"
 
 import { Progress } from "@/registry/default/ui/progress"
 
 export default function ProgressDemo() {
   const [value, setValue] = createSignal(0)
-  onMount(() => {
+  onSettled(() => {
     // Fill in uneven steps, hold at 100% for a beat, then start over.
     const timer = setInterval(
       () => setValue((v) => (v >= 100 ? 0 : Math.min(100, v + 8 + Math.round(Math.random() * 17)))),

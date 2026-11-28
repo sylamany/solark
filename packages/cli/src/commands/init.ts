@@ -107,20 +107,12 @@ export const init = new Command()
         return m ? Number(m[1]) : null
       }
       const solidMajor = major(deps["solid-js"])
-      const solidMinor = Number(String(deps["solid-js"] ?? "").match(/\d+\.(\d+)/)?.[1] ?? NaN)
-      // Ark UI builds but crashes at runtime on Solid 1.6 and older (tested 1.5.9, 1.6.16).
-      if (solidMajor === 1 && solidMinor < 7) {
+      // This branch targets Solid 2 (Ark UI v6); Solid 1.x projects use solark 0.1 (main branch).
+      if (solidMajor !== null && solidMajor < 2) {
         logger.error(
-          `This project uses solid-js ${deps["solid-js"]}. solark needs Solid 1.7 or newer: ` +
-            'Ark UI crashes on older versions. Update with "solid-js": "~1.9.9".'
-        )
-        process.exit(1)
-      }
-      if (solidMajor !== null && solidMajor >= 2) {
-        logger.error(
-          `This project uses solid-js ${deps["solid-js"]}, but solark targets Solid 1.x for now: the ` +
-            "Solid 2 version of Ark UI (v6) isn't published yet. Create a Solid 1 project instead " +
-            '(see the Installation docs), or use "solid-js": "~1.9.9" with "vite-plugin-solid".'
+          `This project uses solid-js ${deps["solid-js"]}. This version of solark targets Solid 2 ` +
+            "(solid-js and @solidjs/web ^2 with @solidjs/vite-plugin). For a Solid 1.x project use " +
+            "solark 0.1: bunx solark@0.1 init"
         )
         process.exit(1)
       }

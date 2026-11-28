@@ -1,6 +1,6 @@
 import { ark, type HTMLArkProps } from "@ark-ui/solid/factory"
 import { cva, type VariantProps } from "class-variance-authority"
-import { splitProps } from "solid-js"
+import { omit } from "solid-js"
 
 import { cn } from "@/registry/default/lib/utils"
 
@@ -37,14 +37,14 @@ const buttonVariants = cva(
 type ButtonProps = HTMLArkProps<"button"> & VariantProps<typeof buttonVariants>
 
 function Button(props: ButtonProps) {
-  const [local, others] = splitProps(props, ["class", "variant", "size"])
+  const others = omit(props, "class", "variant", "size")
 
   return (
     <ark.button
       data-slot="button"
       class={cn(
-        buttonVariants({ variant: local.variant, size: local.size }),
-        local.class
+        buttonVariants({ variant: props.variant, size: props.size }),
+        props.class
       )}
       {...others}
     />

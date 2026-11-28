@@ -1,5 +1,5 @@
 /* @refresh reload */
-import { render } from "solid-js/web"
+import { render } from "@solidjs/web"
 
 import "./styles/globals.css"
 import "./styles/site.css"

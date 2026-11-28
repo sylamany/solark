@@ -1,5 +1,5 @@
-import { FileTextIcon, SearchIcon, SquareIcon } from "lucide-solid"
-import { createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-js"
+import { FileTextIcon, SearchIcon, SquareIcon } from "@lucide/solid"
+import { createMemo, createSignal, For, onCleanup, onSettled, Show } from "solid-js"
 
 import { cn } from "@/registry/default/lib/utils"
 import { Dialog, DialogContent, DialogTitle } from "@/registry/default/ui/dialog"
@@ -63,7 +63,7 @@ export function SearchDialog() {
     list?.querySelector(`[data-index="${active()}"]`)?.scrollIntoView({ block: "nearest" })
   }
 
-  onMount(() => {
+  onSettled(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault()
@@ -138,8 +138,8 @@ export function SearchDialog() {
                       id={`search-item-${i()}`}
                       data-index={i()}
                       role="option"
-                      aria-selected={active() === i()}
-                      onPointerMove={() => setActive(i())}
+                      aria-selected={active() === i() ? "true" : "false"}
+                      onPointerMove={() => void setActive(i())}
                       onClick={() => go(e)}
                       class={cn(
                         "flex cursor-pointer items-center gap-3 rounded-md px-2 py-2 text-sm",

@@ -1,4 +1,4 @@
-import type { ComponentProps } from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
 
 /** The solark mark (two swooshes around a star). Uses currentColor, so it follows the theme. */
 export function Logo(props: ComponentProps<"svg">) {

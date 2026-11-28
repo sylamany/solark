@@ -18,8 +18,8 @@ const [mode, setMode] = createSignal<Mode>(
 )
 const [baseColor, setBaseColor] = createSignal(stored("solark-color") ?? "neutral")
 
-createEffect(() => {
-  const m = mode()
+// Solid 2 effects: the first function tracks, the second applies the side effect.
+createEffect(mode, (m) => {
   document.documentElement.classList.toggle("dark", m === "dark")
   try {
     localStorage.setItem("solark-mode", m)
@@ -27,15 +27,18 @@ createEffect(() => {
 })
 
 // Apply the chosen base colour by setting the same CSS variables a theme item adds.
-createEffect(() => {
-  const theme = themes.find((t) => t.name === `theme-${baseColor()}`)
-  const vars = theme?.cssVars?.[mode()] ?? {}
+createEffect(
+  () => ({ color: baseColor(), m: mode() }),
+  ({ color, m }) => {
+  const theme = themes.find((t) => t.name === `theme-${color}`)
+  const vars = theme?.cssVars?.[m] ?? {}
   const root = document.documentElement.style
   for (const [k, v] of Object.entries(vars)) root.setProperty(`--${k}`, v)
   try {
-    localStorage.setItem("solark-color", baseColor())
+    localStorage.setItem("solark-color", color)
   } catch {}
-})
+  }
+)
 
 export { mode, setMode, baseColor, setBaseColor }
 

@@ -1,7 +1,8 @@
 import type { RegistryItem } from "../../../packages/cli/src/registry/schema"
 
-const ARK = "@ark-ui/solid"
-const ICONS = "lucide-solid"
+// Ark UI v6 is the Solid 2 version; a bare name would install v5 (npm "latest") for now.
+const ARK = "@ark-ui/solid@^6.0.0"
+const ICONS = "@lucide/solid"
 const CVA = "class-variance-authority"
 
 /** Shorthand for a single-file ui item at registry/default/ui/<name>.tsx. */

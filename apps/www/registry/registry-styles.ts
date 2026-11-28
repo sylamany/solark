@@ -28,9 +28,9 @@ export const styles: RegistryItem[] = [
     type: "registry:style",
     description: "Base style: dependencies, theme tokens, animations and base layer.",
     dependencies: [
-      "@ark-ui/solid",
+      "@ark-ui/solid@^6.0.0",
       "class-variance-authority",
-      "lucide-solid",
+      "@lucide/solid",
       "tw-animate-css",
     ],
     registryDependencies: ["utils"],

@@ -1,6 +1,6 @@
-import { ArrowRightIcon } from "lucide-solid"
+import { ArrowRightIcon } from "@lucide/solid"
 import { For } from "solid-js"
-import { Dynamic } from "solid-js/web"
+import { Dynamic } from "@solidjs/web"
 
 import { Badge } from "@/registry/default/ui/badge"
 import { Button } from "@/registry/default/ui/button"

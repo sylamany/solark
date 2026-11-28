@@ -1,4 +1,4 @@
-import { MoonIcon, PaletteIcon, SunIcon } from "lucide-solid"
+import { MoonIcon, PaletteIcon, SunIcon } from "@lucide/solid"
 import { For } from "solid-js"
 
 import { cn } from "@/registry/default/lib/utils"

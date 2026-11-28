@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, ArrowRightIcon, ExternalLinkIcon } from "lucide-solid"
+import { ArrowLeftIcon, ArrowRightIcon, ExternalLinkIcon } from "@lucide/solid"
 import { For, Show } from "solid-js"
 
 import { Badge } from "@/registry/default/ui/badge"

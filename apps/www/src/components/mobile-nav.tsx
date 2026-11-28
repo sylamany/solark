@@ -1,7 +1,7 @@
 import { Dialog as DialogPrimitive } from "@ark-ui/solid/dialog"
-import { MenuIcon, XIcon } from "lucide-solid"
-import { createEffect, createSignal, For, on } from "solid-js"
-import { Portal } from "solid-js/web"
+import { MenuIcon, XIcon } from "@lucide/solid"
+import { createEffect, createSignal, For} from "solid-js"
+import { Portal } from "@solidjs/web"
 
 import { cn } from "@/registry/default/lib/utils"
 import { docs } from "../lib/docs"
@@ -27,7 +27,9 @@ function NavLink(props: { to: string; title: string }) {
 export function MobileNav() {
   const [open, setOpen] = createSignal(false)
   // Close the panel once a link changes the page.
-  createEffect(on(path, () => setOpen(false), { defer: true }))
+  createEffect(path, () => {
+    setOpen(false)
+  })
 
   return (
     <DialogPrimitive.Root open={open()} onOpenChange={(d) => setOpen(d.open)}>

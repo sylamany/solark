@@ -1,17 +1,17 @@
 import { Checkbox as CheckboxPrimitive } from "@ark-ui/solid/checkbox"
-import { CheckIcon } from "lucide-solid"
-import { splitProps } from "solid-js"
+import { CheckIcon } from "@lucide/solid"
+import { omit } from "solid-js"
 
 import { cn } from "@/registry/default/lib/utils"
 
 function Checkbox(props: CheckboxPrimitive.RootProps) {
-  const [local, others] = splitProps(props, ["class", "children"])
+  const others = omit(props, "class", "children")
   return (
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       class={cn(
         "group inline-flex items-center gap-2 data-disabled:cursor-not-allowed data-disabled:opacity-50",
-        local.class
+        props.class
       )}
       {...others}
     >
@@ -26,18 +26,18 @@ function Checkbox(props: CheckboxPrimitive.RootProps) {
           <CheckIcon class="size-3.5" />
         </CheckboxPrimitive.Indicator>
       </CheckboxPrimitive.Control>
-      {local.children}
+      {props.children}
       <CheckboxPrimitive.HiddenInput />
     </CheckboxPrimitive.Root>
   )
 }
 
 function CheckboxLabel(props: CheckboxPrimitive.LabelProps) {
-  const [local, others] = splitProps(props, ["class"])
+  const others = omit(props, "class")
   return (
     <CheckboxPrimitive.Label
       data-slot="checkbox-label"
-      class={cn("text-sm leading-none font-medium select-none", local.class)}
+      class={cn("text-sm leading-none font-medium select-none", props.class)}
       {...others}
     />
   )

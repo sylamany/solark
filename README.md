@@ -29,14 +29,38 @@ Once published: `bunx solark add button` (or `npx`, `pnpm dlx`, `yarn dlx`). The
 Node or bun and installs packages with the project's own package manager, picked from its lockfile
 (bun when there is none).
 
-Supported: SolidJS 1.7 or newer 1.x (tested on 1.7.0, 1.7.12, 1.8.23 and 1.9.20) with Tailwind
-CSS v4. Solid 1.6 and older build but crash at runtime, so `solark init` stops on them. Solid 2
-isn't supported yet: the Solid 2 version of Ark UI (v6) isn't published; the `solid-2` branch is
-ready for it (see "Branches" below). `tailwind.prefix` is only partly supported.
+Supported (this `solid-2` branch): Solid 2 (`solid-js` and `@solidjs/web` ^2, with
+`@solidjs/vite-plugin`), Ark UI v6 and Tailwind CSS v4. `solark init` stops on Solid 1 projects and
+points them to solark 0.1 (the `main` branch). `tailwind.prefix` is only partly supported.
 
-The quickest start is `bunx create-solid@latest my-app --vanilla --template with-tailwindcss --ts`
-(Solid 1.9 with Tailwind already set up). `create vite --template solid-ts` now creates a Solid 2
-project.
+Start with `bun create vite@latest my-app -- --template solid-ts` (a Solid 2 project).
+
+## The solid-2 branch
+
+This branch is `main` ported to Solid 2 and Ark UI v6. It waits for Ark UI v6 to be published:
+until then `bun install` can't resolve `@ark-ui/solid@^6.0.0` (npm's only 6.x, `6.0.0-next.0`, still
+targets Solid 1), and CI on this branch reports that and skips the tests.
+
+**Try it now** with an Ark UI build from Ark's `v6` branch (kept outside the repo, e.g. in
+`../solark-solid2-trial/`). Don't commit the resulting `package.json` / `bun.lock` changes:
+
+```bash
+bun add --cwd apps/www ../../solark-solid2-trial/ark-ui-solid-6.0.0-next.0-v6src.51b1596.tgz
+bun install && bun run build
+bun run test:fixture -- --ark ../solark-solid2-trial/ark-ui-solid-6.0.0-next.0-v6src.51b1596.tgz --browser
+git checkout -- apps/www/package.json bun.lock      # undo the local Ark before committing
+```
+
+**When Ark UI v6 is published**, the daily "Ark UI v6 watch" workflow (on `main`) notices, pins the
+new version (`bun scripts/check-ark-v6.ts --apply`), updates `bun.lock`, runs the type-check, build
+and the fixture + browser test on Solid 2, and opens a pull request from `solid-2-ark-v6` into
+`main` with the results. Review it, merge, and release it as a new major version.
+
+**Keeping this branch current:** merge `main` into it regularly. If a component conflicts, take
+`main`'s version of the file and run `bun scripts/port-solid2.ts <file>`; it repeats the mechanical
+part of the port (splitProps → omit, mergeProps → merge, solid-js/web → @solidjs/web, lucide-solid →
+@lucide/solid, Ark v6 `Select.List` and positioner z-index). Site code (`apps/www/src`) needs the
+Solid 2 changes by hand: `createEffect(track, run)`, `onMount` → `onSettled`.
 
 ## Layout (mirrors shadcn)
 
@@ -69,10 +93,7 @@ CI (`.github/workflows/ci.yml`) runs the type-check and build, then the fixture 
 | Branch    | What it is |
 | --------- | ---------- |
 | `main`    | Solid 1.x (1.7+) with Ark UI v5. What users get. All normal work happens here. |
-| `solid-2` | `main` ported to Solid 2 with Ark UI v6. Waiting for Ark UI v6 to be published on npm. |
-
-Keep `solid-2` current by merging `main` into it regularly. The `solid-2` branch's README section
-explains the port and how to switch the day Ark UI v6 is published.
+| `solid-2` | `main` ported to Solid 2 with Ark UI v6 (this branch). See "The solid-2 branch" above. |
 
 ## Open the docs site
 

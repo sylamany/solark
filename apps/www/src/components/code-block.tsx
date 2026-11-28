@@ -1,4 +1,4 @@
-import { CheckIcon, CopyIcon } from "lucide-solid"
+import { CheckIcon, CopyIcon } from "@lucide/solid"
 import { createMemo, createSignal, For, Show } from "solid-js"
 
 import { cn } from "@/registry/default/lib/utils"

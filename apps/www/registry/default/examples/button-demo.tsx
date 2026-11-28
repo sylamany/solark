@@ -1,4 +1,4 @@
-import { ArrowRightIcon } from "lucide-solid"
+import { ArrowRightIcon } from "@lucide/solid"
 
 import { Button } from "@/registry/default/ui/button"
 

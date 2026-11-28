@@ -1,16 +1,16 @@
 import { Switch as SwitchPrimitive } from "@ark-ui/solid/switch"
-import { splitProps } from "solid-js"
+import { omit } from "solid-js"
 
 import { cn } from "@/registry/default/lib/utils"
 
 function Switch(props: SwitchPrimitive.RootProps) {
-  const [local, others] = splitProps(props, ["class", "children"])
+  const others = omit(props, "class", "children")
   return (
     <SwitchPrimitive.Root
       data-slot="switch"
       class={cn(
         "group inline-flex items-center gap-2 data-disabled:cursor-not-allowed data-disabled:opacity-50",
-        local.class
+        props.class
       )}
       {...others}
     >
@@ -23,18 +23,18 @@ function Switch(props: SwitchPrimitive.RootProps) {
           class="bg-background dark:data-[state=unchecked]:bg-foreground dark:data-[state=checked]:bg-primary-foreground pointer-events-none block size-4 rounded-full ring-0 transition-transform data-[state=checked]:translate-x-[calc(100%-2px)] data-[state=unchecked]:translate-x-0"
         />
       </SwitchPrimitive.Control>
-      {local.children}
+      {props.children}
       <SwitchPrimitive.HiddenInput />
     </SwitchPrimitive.Root>
   )
 }
 
 function SwitchLabel(props: SwitchPrimitive.LabelProps) {
-  const [local, others] = splitProps(props, ["class"])
+  const others = omit(props, "class")
   return (
     <SwitchPrimitive.Label
       data-slot="switch-label"
-      class={cn("text-sm leading-none font-medium select-none", local.class)}
+      class={cn("text-sm leading-none font-medium select-none", props.class)}
       {...others}
     />
   )
