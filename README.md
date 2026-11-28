@@ -45,8 +45,8 @@ targets Solid 1), and CI on this branch reports that and skips the tests.
 `../solark-solid2-trial/`). Don't commit the resulting `package.json` / `bun.lock` changes:
 
 ```bash
-bun add --cwd apps/www ../../solark-solid2-trial/ark-ui-solid-6.0.0-next.0-v6src.51b1596.tgz
-bun install && bun run build
+bun scripts/use-local-ark.ts ../solark-solid2-trial/ark-ui-solid-6.0.0-next.0-v6src.51b1596.tgz
+bun run build
 bun run test:fixture -- --ark ../solark-solid2-trial/ark-ui-solid-6.0.0-next.0-v6src.51b1596.tgz --browser
 git checkout -- apps/www/package.json bun.lock      # undo the local Ark before committing
 ```

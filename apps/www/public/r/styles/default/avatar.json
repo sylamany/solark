@@ -5,7 +5,7 @@
   "title": "Avatar",
   "description": "An image with a fallback for representing a user.",
   "dependencies": [
-    "@ark-ui/solid"
+    "@ark-ui/solid@^6.0.0"
   ],
   "registryDependencies": [
     "utils"
@@ -14,7 +14,7 @@
     {
       "path": "registry/default/ui/avatar.tsx",
       "type": "registry:ui",
-      "content": "import { Avatar as AvatarPrimitive } from \"@ark-ui/solid/avatar\"\nimport { splitProps } from \"solid-js\"\n\nimport { cn } from \"@/registry/default/lib/utils\"\n\nfunction Avatar(props: AvatarPrimitive.RootProps) {\n  const [local, others] = splitProps(props, [\"class\"])\n  return (\n    <AvatarPrimitive.Root\n      data-slot=\"avatar\"\n      class={cn(\n        \"relative flex size-8 shrink-0 overflow-hidden rounded-full\",\n        local.class\n      )}\n      {...others}\n    />\n  )\n}\n\nfunction AvatarImage(props: AvatarPrimitive.ImageProps) {\n  const [local, others] = splitProps(props, [\"class\"])\n  return (\n    <AvatarPrimitive.Image\n      data-slot=\"avatar-image\"\n      class={cn(\"aspect-square size-full\", local.class)}\n      {...others}\n    />\n  )\n}\n\nfunction AvatarFallback(props: AvatarPrimitive.FallbackProps) {\n  const [local, others] = splitProps(props, [\"class\"])\n  return (\n    <AvatarPrimitive.Fallback\n      data-slot=\"avatar-fallback\"\n      class={cn(\n        \"bg-muted flex size-full items-center justify-center rounded-full\",\n        local.class\n      )}\n      {...others}\n    />\n  )\n}\n\nexport { Avatar, AvatarImage, AvatarFallback }\n"
+      "content": "import { Avatar as AvatarPrimitive } from \"@ark-ui/solid/avatar\"\nimport { omit } from \"solid-js\"\n\nimport { cn } from \"@/registry/default/lib/utils\"\n\nfunction Avatar(props: AvatarPrimitive.RootProps) {\n  const others = omit(props, \"class\")\n  return (\n    <AvatarPrimitive.Root\n      data-slot=\"avatar\"\n      class={cn(\n        \"relative flex size-8 shrink-0 overflow-hidden rounded-full\",\n        props.class\n      )}\n      {...others}\n    />\n  )\n}\n\nfunction AvatarImage(props: AvatarPrimitive.ImageProps) {\n  const others = omit(props, \"class\")\n  return (\n    <AvatarPrimitive.Image\n      data-slot=\"avatar-image\"\n      class={cn(\"aspect-square size-full\", props.class)}\n      {...others}\n    />\n  )\n}\n\nfunction AvatarFallback(props: AvatarPrimitive.FallbackProps) {\n  const others = omit(props, \"class\")\n  return (\n    <AvatarPrimitive.Fallback\n      data-slot=\"avatar-fallback\"\n      class={cn(\n        \"bg-muted flex size-full items-center justify-center rounded-full\",\n        props.class\n      )}\n      {...others}\n    />\n  )\n}\n\nexport { Avatar, AvatarImage, AvatarFallback }\n"
     }
   ]
 }

@@ -5,7 +5,7 @@
   "title": "Separator",
   "description": "A line that separates content.",
   "dependencies": [
-    "@ark-ui/solid"
+    "@ark-ui/solid@^6.0.0"
   ],
   "registryDependencies": [
     "utils"
@@ -14,7 +14,7 @@
     {
       "path": "registry/default/ui/separator.tsx",
       "type": "registry:ui",
-      "content": "import { ark, type HTMLArkProps } from \"@ark-ui/solid/factory\"\nimport { mergeProps, splitProps } from \"solid-js\"\n\nimport { cn } from \"@/registry/default/lib/utils\"\n\ntype SeparatorProps = HTMLArkProps<\"div\"> & {\n  orientation?: \"horizontal\" | \"vertical\"\n  decorative?: boolean\n}\n\nfunction Separator(props: SeparatorProps) {\n  const merged = mergeProps(\n    { orientation: \"horizontal\" as const, decorative: true },\n    props\n  )\n  const [local, others] = splitProps(merged, [\n    \"class\",\n    \"orientation\",\n    \"decorative\",\n  ])\n  return (\n    <ark.div\n      data-slot=\"separator\"\n      data-orientation={local.orientation}\n      role={local.decorative ? \"none\" : \"separator\"}\n      aria-orientation={local.decorative ? undefined : local.orientation}\n      class={cn(\n        \"bg-border shrink-0 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px\",\n        local.class\n      )}\n      {...others}\n    />\n  )\n}\n\nexport { Separator }\nexport type { SeparatorProps }\n"
+      "content": "import { ark, type HTMLArkProps } from \"@ark-ui/solid/factory\"\nimport { merge, omit } from \"solid-js\"\n\nimport { cn } from \"@/registry/default/lib/utils\"\n\ntype SeparatorProps = HTMLArkProps<\"div\"> & {\n  orientation?: \"horizontal\" | \"vertical\"\n  decorative?: boolean\n}\n\nfunction Separator(props: SeparatorProps) {\n  const merged = merge(\n    { orientation: \"horizontal\" as const, decorative: true },\n    props\n  )\n  const others = omit(merged, \"class\", \"orientation\", \"decorative\")\n  return (\n    <ark.div\n      data-slot=\"separator\"\n      data-orientation={merged.orientation}\n      role={merged.decorative ? \"none\" : \"separator\"}\n      aria-orientation={merged.decorative ? undefined : merged.orientation}\n      class={cn(\n        \"bg-border shrink-0 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px\",\n        merged.class\n      )}\n      {...others}\n    />\n  )\n}\n\nexport { Separator }\nexport type { SeparatorProps }\n"
     }
   ]
 }

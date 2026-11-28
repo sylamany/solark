@@ -8,9 +8,9 @@
       "type": "registry:style",
       "description": "Base style: dependencies, theme tokens, animations and base layer.",
       "dependencies": [
-        "@ark-ui/solid",
+        "@ark-ui/solid@^6.0.0",
         "class-variance-authority",
-        "lucide-solid",
+        "@lucide/solid",
         "tw-animate-css"
       ],
       "registryDependencies": [
@@ -306,8 +306,8 @@
       "title": "Accordion",
       "description": "Vertically stacked headings that each reveal a section.",
       "dependencies": [
-        "@ark-ui/solid",
-        "lucide-solid"
+        "@ark-ui/solid@^6.0.0",
+        "@lucide/solid"
       ],
       "registryDependencies": [
         "utils"
@@ -325,7 +325,7 @@
       "title": "Avatar",
       "description": "An image with a fallback for representing a user.",
       "dependencies": [
-        "@ark-ui/solid"
+        "@ark-ui/solid@^6.0.0"
       ],
       "registryDependencies": [
         "utils"
@@ -343,7 +343,7 @@
       "title": "Badge",
       "description": "A small label for status or counts.",
       "dependencies": [
-        "@ark-ui/solid",
+        "@ark-ui/solid@^6.0.0",
         "class-variance-authority"
       ],
       "registryDependencies": [
@@ -362,7 +362,7 @@
       "title": "Button",
       "description": "A button, or something that looks like one.",
       "dependencies": [
-        "@ark-ui/solid",
+        "@ark-ui/solid@^6.0.0",
         "class-variance-authority"
       ],
       "registryDependencies": [
@@ -397,8 +397,8 @@
       "title": "Checkbox",
       "description": "A control that toggles between checked and not checked.",
       "dependencies": [
-        "@ark-ui/solid",
-        "lucide-solid"
+        "@ark-ui/solid@^6.0.0",
+        "@lucide/solid"
       ],
       "registryDependencies": [
         "utils"
@@ -416,8 +416,8 @@
       "title": "Dialog",
       "description": "A window over the page that asks for attention.",
       "dependencies": [
-        "@ark-ui/solid",
-        "lucide-solid"
+        "@ark-ui/solid@^6.0.0",
+        "@lucide/solid"
       ],
       "registryDependencies": [
         "utils"
@@ -451,7 +451,7 @@
       "title": "Label",
       "description": "An accessible label for a control.",
       "dependencies": [
-        "@ark-ui/solid"
+        "@ark-ui/solid@^6.0.0"
       ],
       "registryDependencies": [
         "utils"
@@ -469,7 +469,7 @@
       "title": "Popover",
       "description": "Rich content in a floating panel, opened by a button.",
       "dependencies": [
-        "@ark-ui/solid"
+        "@ark-ui/solid@^6.0.0"
       ],
       "registryDependencies": [
         "utils"
@@ -487,7 +487,7 @@
       "title": "Progress",
       "description": "A bar showing how far a task has got.",
       "dependencies": [
-        "@ark-ui/solid"
+        "@ark-ui/solid@^6.0.0"
       ],
       "registryDependencies": [
         "utils"
@@ -505,8 +505,8 @@
       "title": "Select",
       "description": "A list of options to pick from, opened by a button.",
       "dependencies": [
-        "@ark-ui/solid",
-        "lucide-solid"
+        "@ark-ui/solid@^6.0.0",
+        "@lucide/solid"
       ],
       "registryDependencies": [
         "utils"
@@ -524,7 +524,7 @@
       "title": "Separator",
       "description": "A line that separates content.",
       "dependencies": [
-        "@ark-ui/solid"
+        "@ark-ui/solid@^6.0.0"
       ],
       "registryDependencies": [
         "utils"
@@ -542,7 +542,7 @@
       "title": "Switch",
       "description": "A control that turns an option on or off.",
       "dependencies": [
-        "@ark-ui/solid"
+        "@ark-ui/solid@^6.0.0"
       ],
       "registryDependencies": [
         "utils"
@@ -560,7 +560,7 @@
       "title": "Tabs",
       "description": "Layered sections of content shown one at a time.",
       "dependencies": [
-        "@ark-ui/solid"
+        "@ark-ui/solid@^6.0.0"
       ],
       "registryDependencies": [
         "utils"
@@ -594,7 +594,7 @@
       "title": "Tooltip",
       "description": "A short label shown on hover or focus.",
       "dependencies": [
-        "@ark-ui/solid"
+        "@ark-ui/solid@^6.0.0"
       ],
       "registryDependencies": [
         "utils"
