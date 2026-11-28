@@ -4,6 +4,26 @@
   "description": "Add Ark UI powered SolidJS components to your project.",
   "type": "module",
   "license": "MIT",
+  "author": "sylamany",
+  "homepage": "https://sylamany.github.io/solark",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sylamany/solark.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/sylamany/solark/issues"
+  },
+  "keywords": [
+    "solid",
+    "solidjs",
+    "ark-ui",
+    "components",
+    "shadcn",
+    "tailwindcss",
+    "cli",
+    "registry"
+  ],
   "bin": {
     "solark": "./dist/index.js"
   },

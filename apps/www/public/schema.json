@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "style": {
+      "default": "default",
+      "type": "string"
+    },
+    "tsx": {
+      "default": true,
+      "type": "boolean"
+    },
+    "tailwind": {
+      "type": "object",
+      "properties": {
+        "css": {
+          "type": "string"
+        },
+        "baseColor": {
+          "default": "neutral",
+          "type": "string"
+        },
+        "cssVariables": {
+          "default": true,
+          "type": "boolean"
+        },
+        "prefix": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "css"
+      ]
+    },
+    "iconLibrary": {
+      "default": "lucide",
+      "type": "string"
+    },
+    "aliases": {
+      "type": "object",
+      "properties": {
+        "components": {
+          "type": "string"
+        },
+        "utils": {
+          "type": "string"
+        },
+        "ui": {
+          "type": "string"
+        },
+        "lib": {
+          "type": "string"
+        },
+        "hooks": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "components",
+        "utils"
+      ]
+    },
+    "registry": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "tailwind",
+    "aliases"
+  ]
+}

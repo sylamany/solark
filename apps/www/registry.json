@@ -1,7 +1,7 @@
 {
-  "$schema": "https://solark.local/schema/registry.json",
+  "$schema": "https://sylamany.github.io/solark/schema/registry.json",
   "name": "solark",
-  "homepage": "https://example.com",
+  "homepage": "https://sylamany.github.io/solark",
   "items": [
     {
       "name": "index",
