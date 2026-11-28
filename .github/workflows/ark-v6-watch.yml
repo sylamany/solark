@@ -1,0 +1,97 @@
+name: Ark UI v6 watch
+
+# Daily: is the Solid 2 version of Ark UI (v6) on npm yet? When it is, prepare the switch:
+# pin it on a copy of the solid-2 branch, update bun.lock, run the type-check, build and the Solid 2
+# fixture + browser test, and open a pull request into main with the results. Merging stays manual.
+# Scheduled workflows only run from the default branch, so this file lives on main.
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_BRANCH: solid-2-ark-v6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: solid-2
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Is Ark UI v6 (Solid 2) on npm?
+        id: ark
+        run: |
+          if version=$(bun scripts/check-ark-v6.ts); then
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+            if gh pr list --head "$PR_BRANCH" --state open --json title --jq '.[].title' | grep -qF "$version"; then
+              echo "::notice::A pull request for Ark UI $version is already open."
+            else
+              echo "new=true" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "::notice::Ark UI v6 with Solid 2 support isn't on npm yet."
+          fi
+
+      - name: Pin it and install
+        if: steps.ark.outputs.new == 'true'
+        run: |
+          bun scripts/check-ark-v6.ts --apply
+          bun install
+
+      - name: Test
+        id: tests
+        if: steps.ark.outputs.new == 'true'
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          {
+            bun run typecheck && bun run build && bun scripts/test-fixture.ts --browser
+          } 2>&1 | tee test.log
+
+      - name: Open the pull request
+        if: steps.ark.outputs.new == 'true'
+        env:
+          VERSION: ${{ steps.ark.outputs.version }}
+          OUTCOME: ${{ steps.tests.outcome }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$PR_BRANCH"
+          git add -A -- . ':!test.log'
+          git commit -m "Switch to Solid 2: Ark UI $VERSION is published"
+          git push --force origin "$PR_BRANCH"
+          {
+            echo "Ark UI **$VERSION** (Solid 2) is on npm. This is the \`solid-2\` branch with it pinned and \`bun.lock\` updated."
+            echo
+            if [ "$OUTCOME" = "success" ]; then
+              echo "✅ Type-check, build and the Solid 2 fixture + browser test passed."
+            else
+              echo "❌ Type-check, build or the fixture/browser test failed. See the log below and the workflow run."
+            fi
+            echo
+            echo "Before merging: review Ark's v6 changelog, release solark as a new major version, and keep a"
+            echo "Solid 1 line (the current \`main\`) for users who can't upgrade yet."
+            echo
+            echo "<details><summary>Test log (last 80 lines)</summary>"
+            echo
+            echo '```'
+            tail -n 80 test.log
+            echo '```'
+            echo "</details>"
+            echo
+            echo "Pull requests opened by this workflow don't trigger CI; push a commit or re-run CI to get checks."
+          } > body.md
+          draft=""; [ "$OUTCOME" = "success" ] || draft="--draft"
+          gh pr create --base main --head "$PR_BRANCH" $draft \
+            --title "Switch to Solid 2: Ark UI $VERSION is published" --body-file body.md

@@ -95,6 +95,11 @@ CI (`.github/workflows/ci.yml`) runs the type-check and build, then the fixture 
 | `main`    | Solid 1.x (1.7+) with Ark UI v5. What users get. All normal work happens here. |
 | `solid-2` | `main` ported to Solid 2 with Ark UI v6 (this branch). See "The solid-2 branch" above. |
 
+The "Ark UI v6 watch" workflow (`.github/workflows/ark-v6-watch.yml`) checks npm daily. Once Ark UI
+v6 with Solid 2 support is published, it pins it on a copy of `solid-2`, runs the full test suite
+and opens a pull request into `main` with the results. You can also run it by hand from the
+Actions tab.
+
 ## Open the docs site
 
 A small TypeScript script serves the built site and opens your browser:
