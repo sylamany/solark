@@ -20,8 +20,8 @@ npx solark diff                 # your copies vs the registry
 `bunx`, `pnpm dlx` and `yarn dlx` work too. Packages are installed with your project's own package
 manager.
 
-Supported: SolidJS 1.7 or newer 1.x with Tailwind CSS v4. Solid 2 support will follow once Ark UI's
-Solid 2 version (v6) is published.
+Supported: Solid 2 (`solid-js` and `@solidjs/web`) with Ark UI v6 and Tailwind CSS v4. For Solid
+1.7–1.9 projects use solark 0.1: `npx solark@0.1 init`.
 
 ## License
 
