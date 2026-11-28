@@ -25,7 +25,7 @@
     "registry"
   ],
   "bin": {
-    "solark": "./dist/index.js"
+    "solark": "dist/index.js"
   },
   "files": [
     "dist",

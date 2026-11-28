@@ -5,8 +5,9 @@ name: Release
 # test, publishes to npm with provenance, then creates the v<version> tag and GitHub release.
 # Nothing is published if a check fails, and the tag is only created after a successful publish,
 # so re-running a failed release is safe. Prereleases (e.g. 1.0.0-next.0) go to npm's "next" tag.
-# One-time setup: an npm access token with publish rights saved as the repository secret NPM_TOKEN
-# (Settings → Secrets and variables → Actions). Provenance needs a public repository.
+# npm trusts this workflow through Trusted Publishing (npmjs.com → solark → Settings → Trusted
+# Publisher: GitHub Actions, sylamany/solark, release.yml), so no npm token is stored anywhere; it
+# also adds provenance. Needs npm 11.5.1 or newer.
 on:
   push:
     branches: [main]
@@ -60,12 +61,14 @@ jobs:
       - if: steps.version.outputs.new == 'true'
         run: bun scripts/test-fixture.ts --browser
 
+      - name: npm with Trusted Publishing support
+        if: steps.version.outputs.new == 'true'
+        run: npm install -g npm@latest && npm --version
+
       - name: Publish to npm
         if: steps.version.outputs.new == 'true'
         working-directory: packages/cli
         run: npm publish --provenance --access public --tag "${{ steps.version.outputs.npm_tag }}"
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Tag and GitHub release
         if: steps.version.outputs.new == 'true'
