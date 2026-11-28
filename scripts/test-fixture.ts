@@ -1,5 +1,7 @@
 // End-to-end test: copy the sample Solid app, run `init` and `add --all` with the built CLI,
 // drop in a page that uses every component, then type-check and bundle it.
+// Flags: --solid <range> (solid-js version), --browser (also test the built app in Firefox),
+// --keep-modules (reuse the sample app's node_modules).
 import { spawnSync, type SpawnSyncOptions } from "node:child_process"
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import path from "node:path"
@@ -85,6 +87,11 @@ check("second add reports up to date", /up to date/.test(again.out))
 const d = run("solark diff", "bun", [cli, "diff"])
 check("diff reports no changes", /matches the registry/.test(d.out))
 run("solark list", "bun", [cli, "list"])
+
+// --browser: also open the built app in headless Firefox and use every component.
+if (process.argv.includes("--browser")) {
+  run("browser test", "bun", [path.join(root, "scripts/test-browser.ts"), work])
+}
 
 console.log(failures ? `\n${failures} check(s) failed` : "\nAll checks passed")
 process.exit(failures ? 1 : 0)

@@ -18,7 +18,8 @@
     "build:www": "bun run --cwd apps/www build",
     "typecheck": "bun run --cwd packages/cli typecheck && bun run --cwd apps/www typecheck && tsc --noEmit -p scripts",
     "start": "bun scripts/serve.ts",
-    "test:fixture": "bun scripts/test-fixture.ts"
+    "test:fixture": "bun scripts/test-fixture.ts",
+    "test:browser": "bun scripts/test-browser.ts fixtures/.tmp/solid-app"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

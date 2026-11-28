@@ -1,0 +1,242 @@
+/**
+ * Browser test for a built sample app (the fixture's demo page with every component): serves its
+ * dist/ with `vite preview`, drives a headless Firefox over WebDriver BiDi and uses each component.
+ * A build can pass while the app crashes at runtime (Solid 1.6 does), so CI runs this too.
+ *
+ *   bun scripts/test-browser.ts <project-dir> [--screenshot out.png]
+ *
+ * Needs Firefox (set FIREFOX to its path if it isn't on PATH). Selectors accept both Ark UI v5
+ * (data-scope/data-part) and v6 (data-<component>-<part>) attributes.
+ */
+import { spawn, spawnSync, type ChildProcess } from "node:child_process"
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { createServer } from "node:net"
+import { tmpdir } from "node:os"
+import path from "node:path"
+
+const dir = path.resolve(process.argv[2] ?? "fixtures/.tmp/solid-app")
+const shotArg = process.argv.indexOf("--screenshot")
+const screenshot = shotArg > 0 ? process.argv[shotArg + 1] : undefined
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+const freePort = () =>
+  new Promise<number>((resolve) => {
+    const srv = createServer().listen(0, "127.0.0.1", () => {
+      const port = (srv.address() as { port: number }).port
+      srv.close(() => resolve(port))
+    })
+  })
+
+function findFirefox(): string {
+  if (process.env.FIREFOX) return process.env.FIREFOX
+  for (const name of ["firefox", "firefox-esr"]) {
+    const res = spawnSync("which", [name], { encoding: "utf8" })
+    if (res.status === 0 && res.stdout.trim()) return res.stdout.trim()
+  }
+  throw new Error("Firefox not found. Install it or set FIREFOX=/path/to/firefox.")
+}
+
+/** Wait until `output()` contains `text`, or fail after `ms`. */
+async function waitFor(output: () => string, text: string | RegExp, ms: number, what: string) {
+  const end = Date.now() + ms
+  while (Date.now() < end) {
+    const out = output()
+    if (typeof text === "string" ? out.includes(text) : text.test(out)) return out
+    await sleep(100)
+  }
+  throw new Error(`Timed out waiting for ${what}:\n${output().slice(-1000)}`)
+}
+
+function start(cmd: string, args: string[], cwd?: string) {
+  const child = spawn(cmd, args, { cwd, stdio: ["ignore", "pipe", "pipe"] })
+  let out = ""
+  child.stdout?.on("data", (d) => (out += d))
+  child.stderr?.on("data", (d) => (out += d))
+  return { child, output: () => out }
+}
+
+const children: ChildProcess[] = []
+const profile = mkdtempSync(path.join(tmpdir(), "solark-firefox-"))
+function cleanup() {
+  for (const c of children) c.kill()
+  rmSync(profile, { recursive: true, force: true })
+}
+
+/** Minimal WebDriver BiDi client. */
+async function bidi(port: number) {
+  const ws = new WebSocket(`ws://127.0.0.1:${port}/session`)
+  let id = 0
+  const pending = new Map<number, (v: any) => void>()
+  const errors: string[] = []
+  ws.onmessage = (m) => {
+    const d = JSON.parse(String(m.data))
+    if (d.id && pending.has(d.id)) {
+      pending.get(d.id)!(d)
+      pending.delete(d.id)
+    } else if (d.method === "log.entryAdded" && d.params.level === "error") errors.push(d.params.text)
+  }
+  await new Promise((r, j) => {
+    ws.onopen = r
+    ws.onerror = j
+  })
+  const send = (method: string, params: object = {}) =>
+    new Promise<any>((res) => {
+      const i = ++id
+      pending.set(i, res)
+      ws.send(JSON.stringify({ id: i, method, params }))
+    })
+  await send("session.new", { capabilities: {} })
+  await send("session.subscribe", { events: ["log.entryAdded"] })
+  const context = (await send("browsingContext.getTree")).result.contexts[0].context
+  return {
+    errors,
+    close: () => ws.close(),
+    viewport: (width: number, height: number) =>
+      send("browsingContext.setViewport", { context, viewport: { width, height } }),
+    go: (url: string) => send("browsingContext.navigate", { context, url, wait: "complete" }),
+    js: async (expression: string): Promise<any> => {
+      const r = await send("script.evaluate", { target: { context }, expression, awaitPromise: true })
+      if (r.result?.exceptionDetails) return `ERR ${r.result.exceptionDetails.text}`
+      return r.result?.result?.value
+    },
+    escape: () =>
+      send("input.performActions", {
+        context,
+        actions: [{ type: "key", id: "kb", actions: [{ type: "keyDown", value: "" }, { type: "keyUp", value: "" }] }],
+      }),
+    screenshot: async (file: string) => {
+      const r = await send("browsingContext.captureScreenshot", { context })
+      writeFileSync(file, Buffer.from(r.result.data, "base64"))
+    },
+  }
+}
+
+/** `[data-scope=x][data-part=y]` (Ark v5) or `[data-x-y]` (Ark v6). */
+const part = (scope: string, name: string) => `:is([data-scope=${scope}][data-part=${name}],[data-${scope}-${name}])`
+
+let pass = 0
+let fail = 0
+function check(label: string, ok: unknown, detail = "") {
+  if (ok) pass++
+  else fail++
+  console.log(`${ok ? "✔" : "✖"} ${label}${detail ? `  (${detail})` : ""}`)
+}
+
+try {
+  const previewPort = await freePort()
+  const preview = start("bun", ["x", "vite", "preview", "--port", String(previewPort), "--strictPort", "--host", "127.0.0.1"], dir)
+  children.push(preview.child)
+  await waitFor(preview.output, `:${previewPort}`, 30_000, "vite preview")
+
+  const bidiPort = await freePort()
+  const firefox = start(findFirefox(), ["--headless", "--no-remote", "--profile", profile, "--remote-debugging-port", String(bidiPort), "about:blank"])
+  children.push(firefox.child)
+  await waitFor(firefox.output, "WebDriver BiDi listening", 60_000, "Firefox")
+
+  const b = await bidi(bidiPort)
+  await b.viewport(1280, 1000)
+  await b.go(`http://127.0.0.1:${previewPort}/`)
+  await sleep(800)
+  const js = b.js
+  /** Click a control the way a user would: Ark's triggers act on focus, then click. */
+  const click = (selector: string, text?: string) =>
+    js(`(() => {
+      const el = [...document.querySelectorAll(${JSON.stringify(selector)})]
+        .find((x) => ${text ? `x.textContent.trim() === ${JSON.stringify(text)}` : "true"})
+      if (!el) return "missing"
+      el.dispatchEvent(new FocusEvent("focusin", { bubbles: true }))
+      el.click()
+      return "ok"
+    })()`)
+  const isOpen = (scope: string, name = "content") =>
+    js(`[...document.querySelectorAll(${JSON.stringify(part(scope, name))})].some((e) => e.dataset.state === "open")`)
+
+  // Rendering and styles
+  check("all buttons rendered", (await js(`document.querySelectorAll('[data-slot=button]').length`)) >= 9)
+  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "dialog-trigger", "input", "label", "popover-trigger", "progress", "select-trigger", "separator", "switch", "tabs", "textarea", "tooltip-trigger"]
+  const missing = await js(`JSON.stringify(${JSON.stringify(slots)}.filter((s) => !document.querySelector('[data-slot=' + s + ']')))`)
+  check("every component rendered", missing === "[]", missing)
+  const bg = await js(`getComputedStyle(document.documentElement).getPropertyValue('--background').trim()`)
+  check("theme variables loaded", String(bg).startsWith("oklch"), bg)
+  check("Tailwind classes applied", (await js(`getComputedStyle(document.querySelector('[data-slot=button]')).backgroundColor`)) !== "rgba(0, 0, 0, 0)")
+
+  // Overlays
+  await click("button", "Open dialog")
+  await sleep(400)
+  check("Dialog opens", await js(`!!document.querySelector('[role=dialog][data-state=open]')`))
+  check("Dialog has its close button", await js(`!!document.querySelector('[role=dialog] [data-slot=dialog-close]')`))
+  await b.escape()
+  await sleep(400)
+  check("Dialog closes on Escape", await js(`!document.querySelector('[role=dialog][data-state=open]')`))
+
+  // Popups must stack above a sticky z-40 header (Ark v6 stopped setting z-index itself)
+  await js(`(() => { const d = document.createElement('div'); d.id = 'z40'; d.style.cssText = 'position:fixed;inset:0;z-index:40'; document.body.appendChild(d) })()`)
+  const onTop = (slot: string) =>
+    js(`(() => {
+      const c = [...document.querySelectorAll('[data-slot=${slot}]')].find((e) => e.getBoundingClientRect().width > 0)
+      if (!c) return false
+      const r = c.getBoundingClientRect()
+      const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+      return c.contains(top) || c.parentElement.contains(top)
+    })()`)
+  await click("button", "Open popover")
+  await sleep(400)
+  check("Popover opens", await isOpen("popover"))
+  check("Popover stacks above a z-40 header", await onTop("popover-content"))
+  await b.escape()
+  await sleep(300)
+
+  await click("[data-slot=select-trigger]")
+  await sleep(400)
+  check("Select opens", await isOpen("select"))
+  check("Select stacks above a z-40 header", await onTop("select-content"))
+  check("Select list has role=listbox", await js(`!!document.querySelector('[role=listbox]')`))
+  // keyboard: events go to the listbox, which holds focus while open
+  for (const key of ["ArrowDown", "ArrowDown", "Enter"]) {
+    await js(`document.querySelector('[role=listbox]')?.dispatchEvent(new KeyboardEvent('keydown', { key: '${key}', bubbles: true, cancelable: true }))`)
+    await sleep(150)
+  }
+  check("Select picks an option with the keyboard", (await js(`document.querySelector('[data-slot=select-trigger]').textContent`)).includes("Banana"))
+  await js(`document.getElementById('z40').remove()`)
+
+  // Form controls and disclosure
+  const checkbox = () => js(`document.querySelector(${JSON.stringify(part("checkbox", "root"))}).dataset.state`)
+  const before = await checkbox()
+  await js(`document.querySelector(${JSON.stringify(part("checkbox", "root"))}).click()`)
+  await sleep(300)
+  check("Checkbox toggles", before === "checked" && (await checkbox()) === "unchecked")
+  await js(`document.querySelector(${JSON.stringify(part("switch", "root"))}).click()`)
+  await sleep(300)
+  check("Switch toggles", (await js(`document.querySelector(${JSON.stringify(part("switch", "root"))}).dataset.state`)) === "checked")
+  await click("[role=tab]", "Password")
+  await sleep(300)
+  check("Tabs switch", await js(`[...document.querySelectorAll('[role=tabpanel]')].some((p) => !p.hidden && p.textContent.includes('Password settings'))`))
+  await click("[data-slot=accordion-trigger]", "Is it styled?")
+  await sleep(500)
+  check("Accordion opens an item", await js(`document.querySelectorAll('[data-slot=accordion-trigger]')[1].getAttribute('aria-expanded') === 'true'`))
+  check("Accordion chevron rotates", (await js(`getComputedStyle(document.querySelectorAll('[data-slot=accordion-trigger]')[1].lastElementChild).rotate`)) === "180deg")
+  const progress = () => js(`document.querySelector('[role=progressbar]')?.getAttribute('aria-valuenow')`)
+  const p0 = await progress()
+  await click("button", "More")
+  await sleep(300)
+  check("Progress follows state", p0 === "40" && (await progress()) === "50", `${p0} → ${await progress()}`)
+  await js(`(() => { const t = document.querySelector('[data-slot=tooltip-trigger]'); t.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse' })); t.dispatchEvent(new FocusEvent('focusin', { bubbles: true })) })()`)
+  await sleep(600)
+  check("Tooltip opens without delay", await isOpen("tooltip"))
+  check("Avatar falls back to initials", await js(`(() => { const f = document.querySelector(${JSON.stringify(part("avatar", "fallback"))}); return !!f && !f.hidden && f.textContent.includes('AB') })()`))
+  await js(`document.documentElement.classList.add('dark')`)
+  await sleep(200)
+  check("Dark mode switches the theme", (await js(`getComputedStyle(document.documentElement).getPropertyValue('--background').trim()`)) !== bg)
+  check("No console errors", b.errors.length === 0, b.errors.slice(0, 3).join(" | "))
+
+  if (screenshot) await b.screenshot(screenshot)
+  b.close()
+} catch (e) {
+  fail++
+  console.log(`✖ ${e instanceof Error ? e.message : String(e)}`)
+} finally {
+  cleanup()
+}
+
+console.log(fail ? `\n${fail} browser check(s) failed (${pass} passed)` : `\nAll ${pass} browser checks passed`)
+process.exit(fail ? 1 : 0)
