@@ -45,3 +45,10 @@ export { mode, setMode, baseColor, setBaseColor }
 export function themeSwatch(color: string, key = "primary", m: Mode = "light") {
   return themes.find((t) => t.name === `theme-${color}`)?.cssVars?.[m]?.[key] ?? "#000"
 }
+
+export function themeCss(color: string) {
+  const vars = themes.find((t) => t.name === `theme-${color}`)?.cssVars ?? {}
+  const block = (sel: string, v: Record<string, string> = {}) =>
+    `${sel} {\n${Object.entries(v).map(([k, val]) => `  --${k}: ${val};`).join("\n")}\n}`
+  return `${block(":root", vars.light)}\n\n${block(".dark", vars.dark)}`
+}

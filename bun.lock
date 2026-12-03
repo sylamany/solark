@@ -33,9 +33,9 @@
     },
     "packages/cli": {
       "name": "solark",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "bin": {
-        "solark": "./dist/index.js",
+        "solark": "dist/index.js",
       },
       "dependencies": {
         "@clack/prompts": "^1.0.0",

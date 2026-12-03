@@ -2,10 +2,14 @@ name: CI
 
 on:
   push:
+    branches: [main] # PR branches are covered by pull_request; no double runs
   pull_request:
 
 # On the solid-2 branch the dependencies only resolve once Ark UI v6 (the Solid 2 version) is on
 # npm. Until then each job reports that and stops; see "The solid-2 branch" in the README.
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest

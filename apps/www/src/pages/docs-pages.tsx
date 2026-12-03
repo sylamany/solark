@@ -5,7 +5,7 @@ import { Button } from "@/registry/default/ui/button"
 import { CodeBlock } from "../components/code-block"
 import { InstallTabs } from "../components/install-tabs"
 import { href } from "../lib/router"
-import { baseColor, baseColors, mode, setBaseColor, themeSwatch } from "../lib/theme"
+import { baseColor, baseColors, mode, setBaseColor, themeCss, themeSwatch } from "../lib/theme"
 import { Code, H2, H3, P, PageHeader, Step, Steps } from "./prose"
 
 export function IntroductionPage() {
@@ -152,20 +152,7 @@ export function ThemingPage() {
       <H2>Variables</H2>
       <CodeBlock
         class="mt-4"
-        code={`:root {
-  --radius: 0.625rem;
-  --background: oklch(0.972 0 0);
-  --foreground: oklch(0.235 0 0);
-  --primary: oklch(0.255 0 0);
-  --primary-foreground: oklch(0.975 0 0);
-  /* … */
-}
-
-.dark {
-  --background: oklch(0.205 0 0);
-  --foreground: oklch(0.925 0 0);
-  /* … */
-}`}
+        code={themeCss(baseColor())}
       />
     </div>
   )
