@@ -2,7 +2,11 @@ name: CI
 
 on:
   push:
+    branches: [main] # PR branches are covered by pull_request; no double runs
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   build:
