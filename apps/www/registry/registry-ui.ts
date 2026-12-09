@@ -42,5 +42,6 @@ export const ui_items: RegistryItem[] = [
   ui("switch", "A control that turns an option on or off.", [ARK]),
   ui("tabs", "Layered sections of content shown one at a time.", [ARK]),
   ui("textarea", "A multi-line text field."),
+  ui("toast", "A short message that pops up and goes away on its own.", [ARK, ICONS]),
   ui("tooltip", "A short label shown on hover or focus.", [ARK]),
 ]

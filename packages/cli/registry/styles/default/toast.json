@@ -1,0 +1,21 @@
+{
+  "$schema": "https://sylamany.github.io/solark/schema/registry-item.json",
+  "name": "toast",
+  "type": "registry:ui",
+  "title": "Toast",
+  "description": "A short message that pops up and goes away on its own.",
+  "dependencies": [
+    "@ark-ui/solid",
+    "lucide-solid"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/default/ui/toast.tsx",
+      "type": "registry:ui",
+      "content": "import { createToaster, Toast, Toaster as ToasterPrimitive } from \"@ark-ui/solid/toast\"\nimport { XIcon } from \"lucide-solid\"\nimport { Show } from \"solid-js\"\nimport { Portal } from \"solid-js/web\"\n\nimport { cn } from \"@/registry/default/lib/utils\"\n\n/** Call `toaster.create({ title, description })` anywhere; render <Toaster /> once in your app. */\nconst toaster = createToaster({ placement: \"bottom-end\", overlap: true, gap: 16 })\n\nfunction Toaster(props: { class?: string }) {\n  return (\n    <Portal>\n      <ToasterPrimitive toaster={toaster} data-slot=\"toaster\">\n        {(toast) => (\n          <Toast.Root\n            data-slot=\"toast\"\n            class={cn(\n              \"bg-background text-foreground data-[type=error]:text-destructive flex w-[356px] max-w-[calc(100vw-2rem)] items-start gap-3 rounded-lg border p-4 shadow-lg\",\n              // Ark's stacking/animation drives these CSS variables\n              \"z-(--z-index) h-(--height) translate-x-(--x) translate-y-(--y) scale-(--scale) opacity-(--opacity) transition-[translate,scale,opacity,height] duration-400 ease-[cubic-bezier(0.21,1.02,0.73,1)] data-[state=closed]:duration-200\",\n              props.class\n            )}\n          >\n            <div class=\"grid flex-1 gap-1\">\n              <Show when={toast().title}>\n                <Toast.Title data-slot=\"toast-title\" class=\"text-sm font-semibold\">\n                  {toast().title}\n                </Toast.Title>\n              </Show>\n              <Show when={toast().description}>\n                <Toast.Description\n                  data-slot=\"toast-description\"\n                  class=\"text-muted-foreground text-sm\"\n                >\n                  {toast().description}\n                </Toast.Description>\n              </Show>\n            </div>\n            <Show when={toast().action}>\n              {(action) => (\n                <Toast.ActionTrigger\n                  data-slot=\"toast-action\"\n                  class=\"bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring/50 inline-flex h-8 shrink-0 items-center rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-[3px]\"\n                >\n                  {action().label}\n                </Toast.ActionTrigger>\n              )}\n            </Show>\n            <Toast.CloseTrigger\n              data-slot=\"toast-close\"\n              class=\"text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 shrink-0 rounded-xs opacity-70 outline-none hover:opacity-100 focus-visible:ring-[3px] [&_svg]:size-4\"\n            >\n              <XIcon />\n              <span class=\"sr-only\">Close</span>\n            </Toast.CloseTrigger>\n          </Toast.Root>\n        )}\n      </ToasterPrimitive>\n    </Portal>\n  )\n}\n\nexport { Toaster, toaster }\n"
+    }
+  ]
+}
