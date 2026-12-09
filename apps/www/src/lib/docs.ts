@@ -43,6 +43,7 @@ const ARK_PARTS: Record<string, string> = {
   select: "select",
   switch: "switch",
   tabs: "tabs",
+  toast: "toast",
   tooltip: "tooltip",
 }
 

@@ -45,6 +45,7 @@ import { Separator } from "~/components/ui/separator"
 import { Switch, SwitchLabel } from "~/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs"
 import { Textarea } from "~/components/ui/textarea"
+import { Toaster, toaster } from "~/components/ui/toast"
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip"
 
 const fruits = createListCollection({
@@ -168,7 +169,15 @@ export default function App() {
           </TooltipTrigger>
           <TooltipContent>Add to library</TooltipContent>
         </Tooltip>
+
+        <Button
+          variant="outline"
+          onClick={() => toaster.create({ title: "Saved", description: "Your changes are saved." })}
+        >
+          Show toast
+        </Button>
       </div>
+      <Toaster />
     </main>
   )
 }
