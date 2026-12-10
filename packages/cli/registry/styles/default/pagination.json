@@ -1,0 +1,22 @@
+{
+  "$schema": "https://sylamany.github.io/solark/schema/registry-item.json",
+  "name": "pagination",
+  "type": "registry:ui",
+  "title": "Pagination",
+  "description": "Buttons for moving between pages of content.",
+  "dependencies": [
+    "@ark-ui/solid",
+    "lucide-solid"
+  ],
+  "registryDependencies": [
+    "utils",
+    "button"
+  ],
+  "files": [
+    {
+      "path": "registry/default/ui/pagination.tsx",
+      "type": "registry:ui",
+      "content": "import { Pagination as PaginationPrimitive } from \"@ark-ui/solid/pagination\"\nimport { ChevronLeftIcon, ChevronRightIcon, EllipsisIcon } from \"lucide-solid\"\nimport { For, Show, splitProps } from \"solid-js\"\n\nimport { cn } from \"@/registry/default/lib/utils\"\nimport { buttonVariants } from \"@/registry/default/ui/button\"\n\n// With `type=\"link\"`, Ark marks unavailable links with aria-disabled instead of disabled.\nconst ariaDisabled = \"aria-disabled:pointer-events-none aria-disabled:opacity-50\"\n\nfunction Pagination(props: PaginationPrimitive.RootProps) {\n  const [local, others] = splitProps(props, [\"class\"])\n  return (\n    <PaginationPrimitive.Root\n      data-slot=\"pagination\"\n      class={cn(\"flex flex-wrap items-center justify-center gap-1\", local.class)}\n      {...others}\n    />\n  )\n}\n\ntype PaginationItemProps = Omit<PaginationPrimitive.ItemProps, \"type\" | \"value\"> & {\n  value: number\n}\n\nfunction PaginationItem(props: PaginationItemProps) {\n  const [local, others] = splitProps(props, [\"class\", \"children\"])\n  return (\n    <PaginationPrimitive.Item\n      data-slot=\"pagination-item\"\n      class={cn(\n        buttonVariants({ variant: \"ghost\", size: \"icon\" }),\n        \"data-selected:bg-background data-selected:border data-selected:shadow-xs dark:data-selected:bg-input/30 dark:data-selected:border-input\",\n        local.class\n      )}\n      {...others}\n      type=\"page\"\n    >\n      {local.children ?? props.value}\n    </PaginationPrimitive.Item>\n  )\n}\n\nfunction PaginationEllipsis(props: PaginationPrimitive.EllipsisProps) {\n  const [local, others] = splitProps(props, [\"class\"])\n  return (\n    <PaginationPrimitive.Ellipsis\n      data-slot=\"pagination-ellipsis\"\n      class={cn(\"flex size-9 items-center justify-center\", local.class)}\n      {...others}\n    >\n      <EllipsisIcon class=\"size-4\" aria-hidden=\"true\" />\n      <span class=\"sr-only\">More pages</span>\n    </PaginationPrimitive.Ellipsis>\n  )\n}\n\n/** Every page button, with an ellipsis where pages are skipped. */\nfunction PaginationItems() {\n  return (\n    <PaginationPrimitive.Context>\n      {(pagination) => (\n        // Keyed by number (ellipses are negative), so buttons keep focus when the page changes.\n        <For each={pagination().pages.map((page, i) => (page.type === \"page\" ? page.value : -i))}>\n          {(key) => (\n            <Show when={key > 0} fallback={<PaginationEllipsis index={-key} />}>\n              <PaginationItem value={key} />\n            </Show>\n          )}\n        </For>\n      )}\n    </PaginationPrimitive.Context>\n  )\n}\n\nfunction PaginationPrevious(props: PaginationPrimitive.PrevTriggerProps) {\n  const [local, others] = splitProps(props, [\"class\"])\n  return (\n    <PaginationPrimitive.PrevTrigger\n      data-slot=\"pagination-previous\"\n      class={cn(buttonVariants({ variant: \"ghost\" }), ariaDisabled, local.class)}\n      {...others}\n    >\n      <ChevronLeftIcon />\n      <span class=\"hidden sm:block\">Previous</span>\n    </PaginationPrimitive.PrevTrigger>\n  )\n}\n\nfunction PaginationNext(props: PaginationPrimitive.NextTriggerProps) {\n  const [local, others] = splitProps(props, [\"class\"])\n  return (\n    <PaginationPrimitive.NextTrigger\n      data-slot=\"pagination-next\"\n      class={cn(buttonVariants({ variant: \"ghost\" }), ariaDisabled, local.class)}\n      {...others}\n    >\n      <span class=\"hidden sm:block\">Next</span>\n      <ChevronRightIcon />\n    </PaginationPrimitive.NextTrigger>\n  )\n}\n\nexport {\n  Pagination,\n  PaginationEllipsis,\n  PaginationItem,\n  PaginationItems,\n  PaginationNext,\n  PaginationPrevious,\n}\nexport type { PaginationItemProps }\n"
+    }
+  ]
+}

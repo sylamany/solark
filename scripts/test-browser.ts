@@ -167,7 +167,7 @@ try {
 
   // Rendering and styles
   check("all buttons rendered", (await js(`document.querySelectorAll('[data-slot=button]').length`)) >= 9)
-  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "dialog-trigger", "input", "label", "popover-trigger", "progress", "select-trigger", "separator", "switch", "tabs", "textarea", "tooltip-trigger"]
+  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "dialog-trigger", "input", "label", "pagination", "popover-trigger", "progress", "select-trigger", "separator", "switch", "tabs", "textarea", "tooltip-trigger"]
   const missing = await js(`JSON.stringify(${JSON.stringify(slots)}.filter((s) => !document.querySelector('[data-slot=' + s + ']')))`)
   check("every component rendered", missing === "[]", missing)
   const bg = await js(`getComputedStyle(document.documentElement).getPropertyValue('--background').trim()`)
@@ -243,6 +243,15 @@ try {
   await click("[data-slot=toast-close]")
   await sleep(800)
   check("Toast closes", !(await js(`!!document.querySelector('[data-slot=toast][data-state=open]')`)))
+  const currentPage = () => js(`document.querySelector('[data-slot=pagination] [aria-current=page]')?.textContent.trim()`)
+  check("Pagination starts on page 1", (await currentPage()) === "1" && (await js(`document.querySelector('[data-slot=pagination-previous]').disabled`)))
+  await click("[data-slot=pagination-next]")
+  await sleep(300)
+  check("Pagination goes to the next page", (await currentPage()) === "2", await currentPage())
+  await js(`(() => { const el = [...document.querySelectorAll('[data-slot=pagination-item]')].find((x) => x.textContent.trim() === '5'); el.focus(); el.click() })()`)
+  await sleep(300)
+  check("Pagination picks a page", (await currentPage()) === "5", await currentPage())
+  check("Pagination keeps focus on the picked page", (await js(`document.activeElement?.textContent.trim()`)) === "5")
   check("Avatar falls back to initials", await js(`(() => { const f = document.querySelector(${JSON.stringify(part("avatar", "fallback"))}); return !!f && !f.hidden && f.textContent.includes('AB') })()`))
   await js(`document.documentElement.classList.add('dark')`)
   await sleep(200)
