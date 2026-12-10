@@ -1,6 +1,6 @@
 {
   "name": "solark",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Add Ark UI powered SolidJS components to your project.",
   "type": "module",
   "license": "MIT",

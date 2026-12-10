@@ -29,6 +29,12 @@ import {
 } from "~/components/ui/dialog"
 import { Input } from "~/components/ui/input"
 import { Label } from "~/components/ui/label"
+import {
+  Pagination,
+  PaginationItems,
+  PaginationNext,
+  PaginationPrevious,
+} from "~/components/ui/pagination"
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover"
 import { Progress } from "~/components/ui/progress"
 import {
@@ -177,6 +183,11 @@ export default function App() {
           Show toast
         </Button>
       </div>
+      <Pagination count={100} pageSize={10}>
+        <PaginationPrevious />
+        <PaginationItems />
+        <PaginationNext />
+      </Pagination>
       <Toaster />
     </main>
   )
