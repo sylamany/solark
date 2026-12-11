@@ -1,0 +1,16 @@
+{
+  "$schema": "https://sylamany.github.io/solark/schema/registry-item.json",
+  "name": "scroll-area-demo",
+  "type": "registry:example",
+  "description": "An example of scroll-area.",
+  "registryDependencies": [
+    "scroll-area"
+  ],
+  "files": [
+    {
+      "path": "registry/default/examples/scroll-area-demo.tsx",
+      "type": "registry:example",
+      "content": "import { For } from \"solid-js\"\n\nimport { ScrollArea } from \"@/registry/default/ui/scroll-area\"\n\nconst tags = Array.from({ length: 50 }, (_, i) => `v1.2.0-beta.${50 - i}`)\n\nexport default function ScrollAreaDemo() {\n  return (\n    <ScrollArea class=\"h-72 w-48 rounded-md border\">\n      <div class=\"p-4\">\n        <h4 class=\"mb-4 text-sm leading-none font-medium\">Tags</h4>\n        <For each={tags}>\n          {(tag) => <div class=\"border-b py-2 text-sm\">{tag}</div>}\n        </For>\n      </div>\n    </ScrollArea>\n  )\n}\n"
+    }
+  ]
+}

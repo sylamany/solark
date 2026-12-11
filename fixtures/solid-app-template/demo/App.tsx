@@ -37,6 +37,7 @@ import {
 } from "~/components/ui/pagination"
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover"
 import { Progress } from "~/components/ui/progress"
+import { ScrollArea, ScrollBar } from "~/components/ui/scroll-area"
 import {
   createListCollection,
   Select,
@@ -188,6 +189,18 @@ export default function App() {
         <PaginationItems />
         <PaginationNext />
       </Pagination>
+      <ScrollArea data-demo="rows" class="h-40 w-48 rounded-md border">
+        <div class="p-4">
+          <For each={Array.from({ length: 30 })}>{(_, i) => <div>Row {i() + 1}</div>}</For>
+        </div>
+      </ScrollArea>
+      <ScrollArea data-demo="wide" class="h-40 w-48 rounded-md border">
+        <div class="h-80 w-96 p-4">Wide and tall content.</div>
+        <ScrollBar orientation="horizontal" />
+      </ScrollArea>
+      <ScrollArea data-demo="short" class="h-40 w-48 rounded-md border">
+        <div class="p-4">Nothing to scroll.</div>
+      </ScrollArea>
       <Toaster />
     </main>
   )

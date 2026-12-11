@@ -41,6 +41,7 @@ const ARK_PARTS: Record<string, string> = {
   pagination: "pagination",
   popover: "popover",
   progress: "progress-linear",
+  "scroll-area": "scroll-area",
   select: "select",
   switch: "switch",
   tabs: "tabs",

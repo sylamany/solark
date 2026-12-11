@@ -521,6 +521,24 @@
     ]
   },
   {
+    "name": "scroll-area",
+    "type": "registry:ui",
+    "title": "Scroll Area",
+    "description": "A scrollable region with styled scrollbars.",
+    "dependencies": [
+      "@ark-ui/solid"
+    ],
+    "registryDependencies": [
+      "utils"
+    ],
+    "files": [
+      {
+        "path": "registry/default/ui/scroll-area.tsx",
+        "type": "registry:ui"
+      }
+    ]
+  },
+  {
     "name": "select",
     "type": "registry:ui",
     "title": "Select",
@@ -810,6 +828,20 @@
     "files": [
       {
         "path": "registry/default/examples/progress-demo.tsx",
+        "type": "registry:example"
+      }
+    ]
+  },
+  {
+    "name": "scroll-area-demo",
+    "type": "registry:example",
+    "description": "An example of scroll-area.",
+    "registryDependencies": [
+      "scroll-area"
+    ],
+    "files": [
+      {
+        "path": "registry/default/examples/scroll-area-demo.tsx",
         "type": "registry:example"
       }
     ]
