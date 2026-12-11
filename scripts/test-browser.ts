@@ -167,7 +167,7 @@ try {
 
   // Rendering and styles
   check("all buttons rendered", (await js(`document.querySelectorAll('[data-slot=button]').length`)) >= 9)
-  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "dialog-trigger", "input", "label", "pagination", "popover-trigger", "progress", "select-trigger", "separator", "switch", "tabs", "textarea", "tooltip-trigger"]
+  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "dialog-trigger", "input", "label", "pagination", "popover-trigger", "progress", "scroll-area", "select-trigger", "separator", "switch", "tabs", "textarea", "tooltip-trigger"]
   const missing = await js(`JSON.stringify(${JSON.stringify(slots)}.filter((s) => !document.querySelector('[data-slot=' + s + ']')))`)
   check("every component rendered", missing === "[]", missing)
   const bg = await js(`getComputedStyle(document.documentElement).getPropertyValue('--background').trim()`)
@@ -252,6 +252,22 @@ try {
   await sleep(300)
   check("Pagination picks a page", (await currentPage()) === "5", await currentPage())
   check("Pagination keeps focus on the picked page", (await js(`document.activeElement?.textContent.trim()`)) === "5")
+  const scrollViewport = (demo: string) => `document.querySelector('[data-demo=${demo}] [data-slot=scroll-area-viewport]')`
+  const scrollbar = (demo: string, orientation: string) => `document.querySelector('[data-demo=${demo}] [data-slot=scroll-area-scrollbar][data-orientation=${orientation}]')`
+  const thumbY = () => js(`new DOMMatrix(getComputedStyle(${scrollbar("rows", "vertical")}.firstElementChild).transform).m42`)
+  const thumbY0 = await thumbY()
+  await js(`${scrollViewport("rows")}.scrollTop = 200`)
+  await sleep(300)
+  check("ScrollArea thumb follows scrolling", thumbY0 === 0 && (await thumbY()) > 0, `${thumbY0} → ${await thumbY()}`)
+  check("ScrollArea hides the native scrollbar", (await js(`getComputedStyle(${scrollViewport("rows")}).scrollbarWidth`)) === "none")
+  check("ScrollArea viewport takes keyboard focus", await js(`${scrollViewport("rows")}.tabIndex === 0 && ${scrollViewport("short")}.tabIndex === -1`))
+  const visibility = (demo: string) => js(`getComputedStyle(${scrollbar(demo, "vertical")}).visibility`)
+  check("ScrollArea hides its scrollbar when nothing overflows", (await visibility("rows")) === "visible" && (await visibility("short")) === "hidden")
+  const thumbX = () => js(`new DOMMatrix(getComputedStyle(${scrollbar("wide", "horizontal")}.firstElementChild).transform).m41`)
+  await js(`${scrollViewport("wide")}.scrollTo(100, 0)`)
+  await sleep(300)
+  check("ScrollArea scrolls sideways", (await thumbX()) > 0, await thumbX())
+  check("ScrollArea scrollbars don't overlap", await js(`${scrollbar("wide", "vertical")}.getBoundingClientRect().bottom <= ${scrollbar("wide", "horizontal")}.getBoundingClientRect().top + 0.5 && ${scrollbar("wide", "horizontal")}.getBoundingClientRect().height === 10`))
   check("Avatar falls back to initials", await js(`(() => { const f = document.querySelector(${JSON.stringify(part("avatar", "fallback"))}); return !!f && !f.hidden && f.textContent.includes('AB') })()`))
   await js(`document.documentElement.classList.add('dark')`)
   await sleep(200)

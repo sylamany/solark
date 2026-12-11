@@ -1,0 +1,20 @@
+{
+  "$schema": "https://sylamany.github.io/solark/schema/registry-item.json",
+  "name": "scroll-area",
+  "type": "registry:ui",
+  "title": "Scroll Area",
+  "description": "A scrollable region with styled scrollbars.",
+  "dependencies": [
+    "@ark-ui/solid"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/default/ui/scroll-area.tsx",
+      "type": "registry:ui",
+      "content": "import { ScrollArea as ScrollAreaPrimitive } from \"@ark-ui/solid/scroll-area\"\nimport { splitProps } from \"solid-js\"\n\nimport { cn } from \"@/registry/default/lib/utils\"\n\nfunction ScrollArea(props: ScrollAreaPrimitive.RootProps) {\n  const [local, others] = splitProps(props, [\"class\", \"children\"])\n  return (\n    <ScrollAreaPrimitive.Root\n      data-slot=\"scroll-area\"\n      class={cn(\"relative\", local.class)}\n      {...others}\n    >\n      <ScrollAreaPrimitive.Context>\n        {(scrollArea) => (\n          <ScrollAreaPrimitive.Viewport\n            data-slot=\"scroll-area-viewport\"\n            // Ark only makes it focusable when both axes overflow; keyboard users need either.\n            tabIndex={scrollArea().hasOverflowX || scrollArea().hasOverflowY ? 0 : undefined}\n            class=\"focus-visible:ring-ring/50 size-full rounded-[inherit] transition-[color,box-shadow] outline-none [scrollbar-width:none] focus-visible:ring-[3px] focus-visible:outline-1 [&::-webkit-scrollbar]:hidden\"\n          >\n            <ScrollAreaPrimitive.Content data-slot=\"scroll-area-content\">\n              {local.children}\n            </ScrollAreaPrimitive.Content>\n          </ScrollAreaPrimitive.Viewport>\n        )}\n      </ScrollAreaPrimitive.Context>\n      <ScrollBar />\n      <ScrollAreaPrimitive.Corner data-slot=\"scroll-area-corner\" />\n    </ScrollAreaPrimitive.Root>\n  )\n}\n\n/** The vertical bar is built in; add `<ScrollBar orientation=\"horizontal\" />` to scroll sideways. */\nfunction ScrollBar(props: ScrollAreaPrimitive.ScrollbarProps) {\n  const [local, others] = splitProps(props, [\"class\"])\n  return (\n    <ScrollAreaPrimitive.Scrollbar\n      data-slot=\"scroll-area-scrollbar\"\n      class={cn(\n        // Invisible rather than hidden: Ark measures the bar to size its thumb.\n        \"flex p-px data-[orientation=horizontal]:h-2.5 data-[orientation=horizontal]:flex-col data-[orientation=horizontal]:not-data-overflow-x:invisible data-[orientation=vertical]:w-2.5 data-[orientation=vertical]:not-data-overflow-y:invisible\",\n        local.class\n      )}\n      {...others}\n    >\n      <ScrollAreaPrimitive.Thumb\n        data-slot=\"scroll-area-thumb\"\n        class=\"bg-border flex-1 rounded-full\"\n      />\n    </ScrollAreaPrimitive.Scrollbar>\n  )\n}\n\nexport { ScrollArea, ScrollBar }\n"
+    }
+  ]
+}
