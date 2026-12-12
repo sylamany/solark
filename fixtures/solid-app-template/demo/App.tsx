@@ -47,6 +47,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover"
 import { Progress } from "~/components/ui/progress"
 import { QrCode, QrCodeOverlay } from "~/components/ui/qr-code"
+import { RadioGroup, RadioGroupItem, RadioGroupLabel } from "~/components/ui/radio-group"
 import { ScrollArea, ScrollBar } from "~/components/ui/scroll-area"
 import {
   createListCollection,
@@ -228,6 +229,12 @@ export default function App() {
       <ScrollArea data-demo="short" class="h-40 w-48 rounded-md border">
         <div class="p-4">Nothing to scroll.</div>
       </ScrollArea>
+      <RadioGroup defaultValue="all">
+        <RadioGroupLabel>Notify me about</RadioGroupLabel>
+        <RadioGroupItem value="all">All new messages</RadioGroupItem>
+        <RadioGroupItem value="mentions">Direct messages and mentions</RadioGroupItem>
+        <RadioGroupItem value="none">Nothing</RadioGroupItem>
+      </RadioGroup>
       <div class="flex gap-4">
         <QrCode data-demo="site" value="https://example.com" class="size-32" />
         <QrCode data-demo="other" value="https://example.org" encoding={{ ecc: "H" }} class="size-32">

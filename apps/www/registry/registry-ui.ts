@@ -40,6 +40,7 @@ export const ui_items: RegistryItem[] = [
   ui("popover", "Rich content in a floating panel, opened by a button.", [ARK]),
   ui("progress", "A bar showing how far a task has got.", [ARK]),
   { ...ui("qr-code", "A QR code drawn from a text or link.", [ARK]), title: "QR Code" },
+  ui("radio-group", "A set of options where only one can be picked.", [ARK]),
   ui("scroll-area", "A scrollable region with styled scrollbars.", [ARK]),
   ui("select", "A list of options to pick from, opened by a button.", [ARK, ICONS]),
   ui("separator", "A line that separates content.", [ARK]),

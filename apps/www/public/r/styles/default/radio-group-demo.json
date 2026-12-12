@@ -1,0 +1,16 @@
+{
+  "$schema": "https://sylamany.github.io/solark/schema/registry-item.json",
+  "name": "radio-group-demo",
+  "type": "registry:example",
+  "description": "An example of radio-group.",
+  "registryDependencies": [
+    "radio-group"
+  ],
+  "files": [
+    {
+      "path": "registry/default/examples/radio-group-demo.tsx",
+      "type": "registry:example",
+      "content": "import {\n  RadioGroup,\n  RadioGroupItem,\n  RadioGroupLabel,\n} from \"@/registry/default/ui/radio-group\"\n\nexport default function RadioGroupDemo() {\n  return (\n    <RadioGroup defaultValue=\"comfortable\">\n      <RadioGroupLabel>Density</RadioGroupLabel>\n      <RadioGroupItem value=\"default\">Default</RadioGroupItem>\n      <RadioGroupItem value=\"comfortable\">Comfortable</RadioGroupItem>\n      <RadioGroupItem value=\"compact\">Compact</RadioGroupItem>\n      <RadioGroupItem value=\"custom\" disabled>\n        Custom\n      </RadioGroupItem>\n    </RadioGroup>\n  )\n}\n"
+    }
+  ]
+}

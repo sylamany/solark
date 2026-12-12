@@ -43,6 +43,7 @@ const ARK_PARTS: Record<string, string> = {
   popover: "popover",
   progress: "progress-linear",
   "qr-code": "qr-code",
+  "radio-group": "radio-group",
   "scroll-area": "scroll-area",
   select: "select",
   switch: "switch",
