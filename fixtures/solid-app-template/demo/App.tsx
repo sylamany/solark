@@ -19,6 +19,15 @@ import {
 } from "~/components/ui/card"
 import { Checkbox, CheckboxLabel } from "~/components/ui/checkbox"
 import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  useFilter,
+  useListCollection,
+} from "~/components/ui/combobox"
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -65,6 +74,11 @@ const fruits = createListCollection({
 
 export default function App() {
   const [progress, setProgress] = createSignal(40)
+  const filters = useFilter({ sensitivity: "base" })
+  const frameworks = useListCollection({
+    initialItems: ["Solid", "React", "Svelte", "Vue"].map((label) => ({ label, value: label.toLowerCase() })),
+    filter: (text, query) => filters().contains(text, query),
+  })
 
   return (
     <main class="mx-auto flex max-w-3xl flex-col gap-8 p-8">
@@ -104,6 +118,18 @@ export default function App() {
               </SelectGroup>
             </SelectContent>
           </Select>
+          <Combobox
+            collection={frameworks.collection()}
+            onInputValueChange={(e) => frameworks.filter(e.reason === "input-change" ? e.inputValue : "")}
+          >
+            <ComboboxInput class="w-48" placeholder="Pick a framework" />
+            <ComboboxContent>
+              <ComboboxEmpty>No framework found.</ComboboxEmpty>
+              <For each={frameworks.collection().items}>
+                {(item) => <ComboboxItem item={item}>{item.label}</ComboboxItem>}
+              </For>
+            </ComboboxContent>
+          </Combobox>
           <Checkbox defaultChecked>
             <CheckboxLabel>Accept terms</CheckboxLabel>
           </Checkbox>

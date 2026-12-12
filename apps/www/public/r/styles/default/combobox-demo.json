@@ -1,0 +1,16 @@
+{
+  "$schema": "https://sylamany.github.io/solark/schema/registry-item.json",
+  "name": "combobox-demo",
+  "type": "registry:example",
+  "description": "An example of combobox.",
+  "registryDependencies": [
+    "combobox"
+  ],
+  "files": [
+    {
+      "path": "registry/default/examples/combobox-demo.tsx",
+      "type": "registry:example",
+      "content": "import { For } from \"solid-js\"\n\nimport {\n  Combobox,\n  ComboboxContent,\n  ComboboxEmpty,\n  ComboboxInput,\n  ComboboxItem,\n  useFilter,\n  useListCollection,\n} from \"@/registry/default/ui/combobox\"\n\nconst frameworks = [\n  { label: \"SolidStart\", value: \"solidstart\" },\n  { label: \"Astro\", value: \"astro\" },\n  { label: \"Vinxi\", value: \"vinxi\" },\n  { label: \"Vite\", value: \"vite\" },\n  { label: \"Tauri\", value: \"tauri\" },\n]\n\nexport default function ComboboxDemo() {\n  const filters = useFilter({ sensitivity: \"base\" })\n  const { collection, filter } = useListCollection({\n    initialItems: frameworks,\n    filter: (text, query) => filters().contains(text, query),\n  })\n\n  return (\n    <Combobox\n      collection={collection()}\n      // Filter only on typing: a pick also sets the text, and should not narrow the list.\n      onInputValueChange={(e) => filter(e.reason === \"input-change\" ? e.inputValue : \"\")}\n    >\n      <ComboboxInput class=\"w-[200px]\" placeholder=\"Select a framework\" />\n      <ComboboxContent>\n        <ComboboxEmpty>No framework found.</ComboboxEmpty>\n        <For each={collection().items}>\n          {(item) => <ComboboxItem item={item}>{item.label}</ComboboxItem>}\n        </For>\n      </ComboboxContent>\n    </Combobox>\n  )\n}\n"
+    }
+  ]
+}

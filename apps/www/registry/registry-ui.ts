@@ -32,6 +32,7 @@ export const ui_items: RegistryItem[] = [
   ui("button", "A button, or something that looks like one.", [ARK, CVA]),
   ui("card", "A container with header, content and footer."),
   ui("checkbox", "A control that toggles between checked and not checked.", [ARK, ICONS]),
+  ui("combobox", "A text field with a filtered list of options to pick from.", [ARK, ICONS]),
   ui("dialog", "A window over the page that asks for attention.", [ARK, ICONS]),
   ui("input", "A text field."),
   ui("label", "An accessible label for a control.", [ARK]),

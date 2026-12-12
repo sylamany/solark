@@ -167,7 +167,7 @@ try {
 
   // Rendering and styles
   check("all buttons rendered", (await js(`document.querySelectorAll('[data-slot=button]').length`)) >= 9)
-  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "dialog-trigger", "input", "label", "pagination", "popover-trigger", "progress", "scroll-area", "select-trigger", "separator", "switch", "tabs", "textarea", "tooltip-trigger"]
+  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "combobox", "dialog-trigger", "input", "label", "pagination", "popover-trigger", "progress", "scroll-area", "select-trigger", "separator", "switch", "tabs", "textarea", "tooltip-trigger"]
   const missing = await js(`JSON.stringify(${JSON.stringify(slots)}.filter((s) => !document.querySelector('[data-slot=' + s + ']')))`)
   check("every component rendered", missing === "[]", missing)
   const bg = await js(`getComputedStyle(document.documentElement).getPropertyValue('--background').trim()`)
@@ -211,6 +211,36 @@ try {
     await sleep(150)
   }
   check("Select picks an option with the keyboard", (await js(`document.querySelector('[data-slot=select-trigger]').textContent`)).includes("Banana"))
+
+  const comboInput = `document.querySelector('[data-slot=combobox-input]')`
+  const comboType = (text: string) =>
+    js(`(() => { const i = ${comboInput}; i.focus(); i.dispatchEvent(new FocusEvent('focusin', { bubbles: true })); i.value = ${JSON.stringify(text)}; i.dispatchEvent(new InputEvent('input', { bubbles: true, data: ${JSON.stringify(text)} })) })()`)
+  const comboItems = () => js(`JSON.stringify([...document.querySelectorAll('[data-slot=combobox-item]')].map((e) => e.textContent.trim()))`)
+  await comboType("s")
+  await sleep(400)
+  check("Combobox opens on typing", await isOpen("combobox"))
+  check("Combobox stacks above a z-40 header", await onTop("combobox-content"))
+  check("Combobox filters as you type", (await comboItems()) === '["Solid","Svelte"]', await comboItems())
+  await click("[data-slot=combobox-item]", "Svelte")
+  await sleep(300)
+  check("Combobox picks an option", (await js(`${comboInput}.value`)) === "Svelte", await js(`${comboInput}.value`))
+  await click("[data-slot=combobox-trigger]")
+  await sleep(400)
+  check("Combobox shows every option when reopened", (await comboItems()) === '["Solid","React","Svelte","Vue"]', await comboItems())
+  await b.escape()
+  await sleep(300)
+  await comboType("v")
+  await sleep(400)
+  for (const key of ["ArrowDown", "Enter"]) {
+    await js(`${comboInput}.dispatchEvent(new KeyboardEvent('keydown', { key: '${key}', bubbles: true, cancelable: true }))`)
+    await sleep(150)
+  }
+  check("Combobox picks an option with the keyboard", (await js(`${comboInput}.value`)) === "Svelte", await js(`${comboInput}.value`))
+  await comboType("zzz")
+  await sleep(400)
+  check("Combobox shows its empty state", await js(`!!document.querySelector('[data-slot=combobox-empty]')?.textContent.includes('No framework')`))
+  await b.escape()
+  await sleep(300)
   await js(`document.getElementById('z40').remove()`)
 
   // Form controls and disclosure
