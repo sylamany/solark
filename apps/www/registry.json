@@ -539,6 +539,24 @@
       ]
     },
     {
+      "name": "qr-code",
+      "type": "registry:ui",
+      "title": "QR Code",
+      "description": "A QR code drawn from a text or link.",
+      "dependencies": [
+        "@ark-ui/solid"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/qr-code.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "scroll-area",
       "type": "registry:ui",
       "title": "Scroll Area",
@@ -860,6 +878,20 @@
       "files": [
         {
           "path": "registry/default/examples/progress-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "qr-code-demo",
+      "type": "registry:example",
+      "description": "An example of qr-code.",
+      "registryDependencies": [
+        "qr-code"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/qr-code-demo.tsx",
           "type": "registry:example"
         }
       ]

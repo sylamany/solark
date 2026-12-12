@@ -167,7 +167,7 @@ try {
 
   // Rendering and styles
   check("all buttons rendered", (await js(`document.querySelectorAll('[data-slot=button]').length`)) >= 9)
-  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "combobox", "dialog-trigger", "input", "label", "pagination", "popover-trigger", "progress", "scroll-area", "select-trigger", "separator", "switch", "tabs", "textarea", "tooltip-trigger"]
+  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "combobox", "dialog-trigger", "input", "label", "pagination", "popover-trigger", "progress", "qr-code", "scroll-area", "select-trigger", "separator", "switch", "tabs", "textarea", "tooltip-trigger"]
   const missing = await js(`JSON.stringify(${JSON.stringify(slots)}.filter((s) => !document.querySelector('[data-slot=' + s + ']')))`)
   check("every component rendered", missing === "[]", missing)
   const bg = await js(`getComputedStyle(document.documentElement).getPropertyValue('--background').trim()`)
@@ -298,10 +298,18 @@ try {
   await sleep(300)
   check("ScrollArea scrolls sideways", (await thumbX()) > 0, await thumbX())
   check("ScrollArea scrollbars don't overlap", await js(`${scrollbar("wide", "vertical")}.getBoundingClientRect().bottom <= ${scrollbar("wide", "horizontal")}.getBoundingClientRect().top + 0.5 && ${scrollbar("wide", "horizontal")}.getBoundingClientRect().height === 10`))
+  const qr = (demo: string) => `document.querySelector('[data-demo=${demo}]')`
+  const qrPath = (demo: string) => js(`${qr(demo)}.querySelector('path')?.getAttribute('d') ?? ''`)
+  check("QrCode draws a pattern", (await qrPath("site")).length > 100)
+  check("QrCode draws a different pattern per value", (await qrPath("site")) !== (await qrPath("other")))
+  check("QrCode is an image named by its value", await js(`${qr("site")}.getAttribute('role') === 'img' && ${qr("site")}.getAttribute('aria-label') === 'https://example.com'`))
+  check("QrCode fills its box", await js(`(() => { const r = ${qr("site")}.getBoundingClientRect(), f = ${qr("site")}.querySelector('svg').getBoundingClientRect(); return r.width === 128 && f.width > 100 && f.width <= 128 })()`))
+  check("QrCodeOverlay sits in the middle", await js(`(() => { const r = ${qr("other")}.getBoundingClientRect(), o = ${qr("other")}.querySelector('[data-slot=qr-code-overlay]').getBoundingClientRect(); return Math.abs(r.x + r.width / 2 - (o.x + o.width / 2)) < 1 && Math.abs(r.y + r.height / 2 - (o.y + o.height / 2)) < 1 })()`))
   check("Avatar falls back to initials", await js(`(() => { const f = document.querySelector(${JSON.stringify(part("avatar", "fallback"))}); return !!f && !f.hidden && f.textContent.includes('AB') })()`))
   await js(`document.documentElement.classList.add('dark')`)
   await sleep(200)
   check("Dark mode switches the theme", (await js(`getComputedStyle(document.documentElement).getPropertyValue('--background').trim()`)) !== bg)
+  check("QrCode stays dark on light in dark mode", await js(`(() => { const s = getComputedStyle(${qr("site")}), p = getComputedStyle(${qr("site")}.querySelector('path')); return s.backgroundColor === 'rgb(255, 255, 255)' && p.fill === 'rgb(0, 0, 0)' })()`))
   check("No console errors", b.errors.length === 0, b.errors.slice(0, 3).join(" | "))
 
   if (screenshot) await b.screenshot(screenshot)

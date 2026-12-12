@@ -1,0 +1,20 @@
+{
+  "$schema": "https://sylamany.github.io/solark/schema/registry-item.json",
+  "name": "qr-code",
+  "type": "registry:ui",
+  "title": "QR Code",
+  "description": "A QR code drawn from a text or link.",
+  "dependencies": [
+    "@ark-ui/solid"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/default/ui/qr-code.tsx",
+      "type": "registry:ui",
+      "content": "import { QrCode as QrCodePrimitive } from \"@ark-ui/solid/qr-code\"\nimport { splitProps } from \"solid-js\"\n\nimport { cn } from \"@/registry/default/lib/utils\"\n\n/**\n * Size it with a class (`size-32`). Always black on white with a quiet zone, whatever the theme:\n * not every scanner reads inverted codes. Children go on top, e.g. a `QrCodeOverlay` logo.\n */\nfunction QrCode(props: QrCodePrimitive.RootProps) {\n  const [local, others] = splitProps(props, [\"class\", \"children\"])\n  return (\n    <QrCodePrimitive.Root\n      data-slot=\"qr-code\"\n      role=\"img\"\n      aria-label={props.value ?? props.defaultValue}\n      class={cn(\"size-32 rounded-md bg-white p-2\", local.class)}\n      {...others}\n    >\n      <QrCodePrimitive.Frame data-slot=\"qr-code-frame\" class=\"size-full\">\n        <QrCodePrimitive.Pattern data-slot=\"qr-code-pattern\" class=\"fill-black\" />\n      </QrCodePrimitive.Frame>\n      {local.children}\n    </QrCodePrimitive.Root>\n  )\n}\n\n/**\n * Centered over the code, hiding the modules under it. Pair it with `encoding={{ ecc: \"H\" }}` on\n * `QrCode` (the default, \"L\", recovers only ~7%) and keep it under a fifth of the width.\n */\nfunction QrCodeOverlay(props: QrCodePrimitive.OverlayProps) {\n  return <QrCodePrimitive.Overlay data-slot=\"qr-code-overlay\" {...props} />\n}\n\nexport { QrCode, QrCodeOverlay }\n"
+    }
+  ]
+}
