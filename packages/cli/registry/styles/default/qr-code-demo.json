@@ -1,0 +1,16 @@
+{
+  "$schema": "https://sylamany.github.io/solark/schema/registry-item.json",
+  "name": "qr-code-demo",
+  "type": "registry:example",
+  "description": "An example of qr-code.",
+  "registryDependencies": [
+    "qr-code"
+  ],
+  "files": [
+    {
+      "path": "registry/default/examples/qr-code-demo.tsx",
+      "type": "registry:example",
+      "content": "import { QrCode, QrCodeOverlay } from \"@/registry/default/ui/qr-code\"\n\nexport default function QrCodeDemo() {\n  return (\n    // ecc \"H\" lets the code survive the logo covering its middle.\n    <QrCode\n      value=\"https://github.com/sylamany/solark\"\n      encoding={{ ecc: \"H\" }}\n      class=\"size-40\"\n    >\n      <QrCodeOverlay class=\"rounded-md bg-white p-1\">\n        <img src=\"./logo.svg\" alt=\"\" class=\"size-6 rounded-sm\" />\n      </QrCodeOverlay>\n    </QrCode>\n  )\n}\n"
+    }
+  ]
+}

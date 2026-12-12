@@ -46,6 +46,7 @@ import {
 } from "~/components/ui/pagination"
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover"
 import { Progress } from "~/components/ui/progress"
+import { QrCode, QrCodeOverlay } from "~/components/ui/qr-code"
 import { ScrollArea, ScrollBar } from "~/components/ui/scroll-area"
 import {
   createListCollection,
@@ -227,6 +228,12 @@ export default function App() {
       <ScrollArea data-demo="short" class="h-40 w-48 rounded-md border">
         <div class="p-4">Nothing to scroll.</div>
       </ScrollArea>
+      <div class="flex gap-4">
+        <QrCode data-demo="site" value="https://example.com" class="size-32" />
+        <QrCode data-demo="other" value="https://example.org" encoding={{ ecc: "H" }} class="size-32">
+          <QrCodeOverlay class="size-6 rounded-sm bg-white" />
+        </QrCode>
+      </div>
       <Toaster />
     </main>
   )
