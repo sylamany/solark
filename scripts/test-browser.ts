@@ -100,6 +100,12 @@ async function bidi(port: number) {
   await send("session.new", { capabilities: {} })
   await send("session.subscribe", { events: ["log.entryAdded"] })
   const context = (await send("browsingContext.getTree")).result.contexts[0].context
+  /** Press a key for real (WebDriver key codes: \uE00C Escape, \uE015 ArrowDown). */
+  const key = (value: string) =>
+    send("input.performActions", {
+      context,
+      actions: [{ type: "key", id: "kb", actions: [{ type: "keyDown", value }, { type: "keyUp", value }] }],
+    })
   return {
     errors,
     close: () => ws.close(),
@@ -111,11 +117,8 @@ async function bidi(port: number) {
       if (r.result?.exceptionDetails) return `ERR ${r.result.exceptionDetails.text}`
       return r.result?.result?.value
     },
-    escape: () =>
-      send("input.performActions", {
-        context,
-        actions: [{ type: "key", id: "kb", actions: [{ type: "keyDown", value: "" }, { type: "keyUp", value: "" }] }],
-      }),
+    key,
+    escape: () => key("\uE00C"),
     screenshot: async (file: string) => {
       const r = await send("browsingContext.captureScreenshot", { context })
       writeFileSync(file, Buffer.from(r.result.data, "base64"))
@@ -167,7 +170,7 @@ try {
 
   // Rendering and styles
   check("all buttons rendered", (await js(`document.querySelectorAll('[data-slot=button]').length`)) >= 9)
-  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "combobox", "dialog-trigger", "input", "label", "pagination", "popover-trigger", "progress", "qr-code", "scroll-area", "select-trigger", "separator", "switch", "tabs", "textarea", "tooltip-trigger"]
+  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "combobox", "dialog-trigger", "input", "label", "pagination", "popover-trigger", "progress", "qr-code", "radio-group", "scroll-area", "select-trigger", "separator", "switch", "tabs", "textarea", "tooltip-trigger"]
   const missing = await js(`JSON.stringify(${JSON.stringify(slots)}.filter((s) => !document.querySelector('[data-slot=' + s + ']')))`)
   check("every component rendered", missing === "[]", missing)
   const bg = await js(`getComputedStyle(document.documentElement).getPropertyValue('--background').trim()`)
@@ -298,6 +301,18 @@ try {
   await sleep(300)
   check("ScrollArea scrolls sideways", (await thumbX()) > 0, await thumbX())
   check("ScrollArea scrollbars don't overlap", await js(`${scrollbar("wide", "vertical")}.getBoundingClientRect().bottom <= ${scrollbar("wide", "horizontal")}.getBoundingClientRect().top + 0.5 && ${scrollbar("wide", "horizontal")}.getBoundingClientRect().height === 10`))
+  const radios = () => js(`JSON.stringify([...document.querySelectorAll('[data-slot=radio-group-item]')].map((e) => e.dataset.state))`)
+  const radio = (n: number) => `document.querySelectorAll('[data-slot=radio-group-item]')[${n}]`
+  check("RadioGroup starts on its default", (await radios()) === '["checked","unchecked","unchecked"]', await radios())
+  check("RadioGroup is labelled", await js(`(() => { const g = document.querySelector('[data-slot=radio-group]'); return g.getAttribute('role') === 'radiogroup' && document.getElementById(g.getAttribute('aria-labelledby'))?.textContent === 'Notify me about' })()`))
+  await js(`${radio(1)}.click()`)
+  await sleep(200)
+  check("RadioGroup selects one item at a time", (await radios()) === '["unchecked","checked","unchecked"]', await radios())
+  await js(`${radio(1)}.querySelector('input').focus()`)
+  await b.key("\uE015")
+  await sleep(200)
+  check("RadioGroup moves with the arrow keys", (await radios()) === '["unchecked","unchecked","checked"]', await radios())
+  check("RadioGroup shows a dot on the selected item only", await js(`[...document.querySelectorAll('[data-slot=radio-group-indicator]')].map((e) => getComputedStyle(e).visibility).join() === 'hidden,hidden,visible'`), await js(`[...document.querySelectorAll('[data-slot=radio-group-indicator]')].map((e) => getComputedStyle(e).visibility).join()`))
   const qr = (demo: string) => `document.querySelector('[data-demo=${demo}]')`
   const qrPath = (demo: string) => js(`${qr(demo)}.querySelector('path')?.getAttribute('d') ?? ''`)
   check("QrCode draws a pattern", (await qrPath("site")).length > 100)

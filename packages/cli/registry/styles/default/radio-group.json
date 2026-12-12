@@ -1,0 +1,20 @@
+{
+  "$schema": "https://sylamany.github.io/solark/schema/registry-item.json",
+  "name": "radio-group",
+  "type": "registry:ui",
+  "title": "Radio Group",
+  "description": "A set of options where only one can be picked.",
+  "dependencies": [
+    "@ark-ui/solid"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/default/ui/radio-group.tsx",
+      "type": "registry:ui",
+      "content": "import { RadioGroup as RadioGroupPrimitive } from \"@ark-ui/solid/radio-group\"\nimport { splitProps } from \"solid-js\"\n\nimport { cn } from \"@/registry/default/lib/utils\"\n\nfunction RadioGroup(props: RadioGroupPrimitive.RootProps) {\n  const [local, others] = splitProps(props, [\"class\"])\n  return (\n    <RadioGroupPrimitive.Root\n      data-slot=\"radio-group\"\n      class={cn(\n        \"grid gap-3 data-[orientation=horizontal]:flex data-[orientation=horizontal]:flex-wrap data-[orientation=horizontal]:gap-4\",\n        local.class\n      )}\n      {...others}\n    />\n  )\n}\n\n/** Names the group for screen readers (`aria-labelledby`). */\nfunction RadioGroupLabel(props: RadioGroupPrimitive.LabelProps) {\n  const [local, others] = splitProps(props, [\"class\"])\n  return (\n    <RadioGroupPrimitive.Label\n      data-slot=\"radio-group-label\"\n      class={cn(\"text-sm leading-none font-medium\", local.class)}\n      {...others}\n    />\n  )\n}\n\n/** Children are the item's label. */\nfunction RadioGroupItem(props: RadioGroupPrimitive.ItemProps) {\n  const [local, others] = splitProps(props, [\"class\", \"children\"])\n  return (\n    <RadioGroupPrimitive.Item\n      data-slot=\"radio-group-item\"\n      class={cn(\n        \"inline-flex items-center gap-2 data-disabled:cursor-not-allowed data-disabled:opacity-50\",\n        local.class\n      )}\n      {...others}\n    >\n      <RadioGroupPrimitive.ItemControl\n        data-slot=\"radio-group-control\"\n        class=\"group border-input text-primary dark:bg-input/30 data-focus-visible:border-ring data-focus-visible:ring-ring/50 data-invalid:ring-destructive/20 dark:data-invalid:ring-destructive/40 data-invalid:border-destructive flex aspect-square size-4 shrink-0 items-center justify-center rounded-full border shadow-xs transition-[color,box-shadow] outline-none data-focus-visible:ring-[3px]\"\n      >\n        <span\n          data-slot=\"radio-group-indicator\"\n          class=\"invisible size-2 rounded-full bg-current group-data-[state=checked]:visible\"\n        />\n      </RadioGroupPrimitive.ItemControl>\n      <RadioGroupPrimitive.ItemText\n        data-slot=\"radio-group-item-text\"\n        class=\"text-sm leading-none font-medium select-none\"\n      >\n        {local.children}\n      </RadioGroupPrimitive.ItemText>\n      <RadioGroupPrimitive.ItemHiddenInput />\n    </RadioGroupPrimitive.Item>\n  )\n}\n\nexport { RadioGroup, RadioGroupItem, RadioGroupLabel }\n"
+    }
+  ]
+}
