@@ -37,6 +37,7 @@ const ARK_PARTS: Record<string, string> = {
   accordion: "accordion",
   avatar: "avatar",
   checkbox: "checkbox",
+  combobox: "combobox",
   dialog: "dialog",
   pagination: "pagination",
   popover: "popover",
