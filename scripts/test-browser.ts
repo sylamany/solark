@@ -112,6 +112,8 @@ async function bidi(port: number) {
     viewport: (width: number, height: number) =>
       send("browsingContext.setViewport", { context, viewport: { width, height } }),
     go: (url: string) => send("browsingContext.navigate", { context, url, wait: "complete" }),
+    /** Run `fn` (a function's source) in every page this tab loads from now on, before its scripts. */
+    preload: (fn: string) => send("script.addPreloadScript", { functionDeclaration: fn, contexts: [context] }),
     js: async (expression: string): Promise<any> => {
       const r = await send("script.evaluate", { target: { context }, expression, awaitPromise: true })
       if (r.result?.exceptionDetails) return `ERR ${r.result.exceptionDetails.text}`
@@ -152,7 +154,8 @@ try {
 
   const b = await bidi(bidiPort)
   await b.viewport(1280, 1000)
-  await b.go(`http://127.0.0.1:${previewPort}/`)
+  const home = `http://127.0.0.1:${previewPort}/`
+  await b.go(home)
   await sleep(800)
   const js = b.js
   /** Click a control the way a user would: Ark's triggers act on focus, then click. */
@@ -170,7 +173,7 @@ try {
 
   // Rendering and styles
   check("all buttons rendered", (await js(`document.querySelectorAll('[data-slot=button]').length`)) >= 9)
-  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "combobox", "dialog-trigger", "input", "label", "pagination", "popover-trigger", "progress", "qr-code", "radio-group", "scroll-area", "select-trigger", "separator", "switch", "tabs", "textarea", "tooltip-trigger"]
+  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "color-picker", "combobox", "dialog-trigger", "input", "label", "pagination", "popover-trigger", "progress", "qr-code", "radio-group", "scroll-area", "select-trigger", "separator", "switch", "tabs", "textarea", "tooltip-trigger"]
   const missing = await js(`JSON.stringify(${JSON.stringify(slots)}.filter((s) => !document.querySelector('[data-slot=' + s + ']')))`)
   check("every component rendered", missing === "[]", missing)
   const bg = await js(`getComputedStyle(document.documentElement).getPropertyValue('--background').trim()`)
@@ -301,6 +304,41 @@ try {
   await sleep(300)
   check("ScrollArea scrolls sideways", (await thumbX()) > 0, await thumbX())
   check("ScrollArea scrollbars don't overlap", await js(`${scrollbar("wide", "vertical")}.getBoundingClientRect().bottom <= ${scrollbar("wide", "horizontal")}.getBoundingClientRect().top + 0.5 && ${scrollbar("wide", "horizontal")}.getBoundingClientRect().height === 10`))
+  const colorInput = `document.querySelector('[data-slot=color-picker-input]')`
+  const hex = () => js(`${colorInput}.value.toLowerCase()`)
+  const formValue = () => js(`document.querySelector('input[name=accent]')?.value`)
+  check("ColorPicker shows its default", (await hex()) === "#3b82f6", await hex())
+  check("ColorPicker trigger shows the color", (await js(`getComputedStyle(document.querySelector('[data-slot=color-picker-trigger] [data-slot=color-picker-value-swatch]')).backgroundColor`)) === "rgb(59, 130, 246)")
+  await js(`(() => { const i = ${colorInput}; i.focus(); i.dispatchEvent(new FocusEvent('focusin', { bubbles: true })); i.value = '#00ff00' })()`)
+  await b.key("\uE007")
+  await sleep(200)
+  check("ColorPicker takes a typed hex", (await hex()) === "#00ff00", await hex())
+  const form0 = await formValue()
+  check("ColorPicker fills a form field", typeof form0 === "string" && form0.length > 0, form0)
+  await js(`(() => { const d = document.createElement('div'); d.id = 'z40'; d.style.cssText = 'position:fixed;inset:0;z-index:40'; document.body.appendChild(d) })()`)
+  await click("[data-slot=color-picker-trigger]")
+  await sleep(400)
+  check("ColorPicker opens", await isOpen("color-picker"))
+  check("ColorPicker stacks above a z-40 header", await onTop("color-picker-content"))
+  await js(`document.getElementById('z40').remove()`)
+  await click("[data-slot=color-picker-swatch]")
+  await sleep(200)
+  check("ColorPicker swatches are painted, not just the checkerboard", await js(`[...document.querySelectorAll('[data-slot=color-picker-value-swatch],[data-slot=color-picker-swatch-color]')].every((e) => { const r = e.getBoundingClientRect(); return r.width >= 16 && r.height >= 16 })`))
+  const eyeDropper = `document.querySelector('[data-slot=color-picker-eye-dropper]')`
+  check("ColorPicker hides the eyedropper where the browser has none", await js(`!('EyeDropper' in window) && !${eyeDropper}`))
+  check("ColorPicker picks a swatch", (await hex()) === "#ef4444", await hex())
+  const alphaBefore = await formValue()
+  await js(`document.querySelector('[data-slot=color-picker-slider][data-channel=alpha] [data-slot=color-picker-slider-thumb]')?.focus()`)
+  for (let i = 0; i < 5; i++) await b.key("\uE012")
+  await sleep(200)
+  check("ColorPicker alpha slider changes the opacity", String(alphaBefore).endsWith(", 1)") && String(await formValue()).endsWith(", 0.95)"), await formValue())
+  check("ColorPicker checkerboard stays clear of the swatch's rounded edge", await js(`[...document.querySelectorAll('[data-slot=color-picker-value-swatch],[data-slot=color-picker-swatch-color]')].every((sw) => { const g = sw.parentElement.querySelector('[data-slot=color-picker-checkerboard]'); if (!g) return false; const a = sw.getBoundingClientRect(), b = g.getBoundingClientRect(); return b.left - a.left >= 1 && a.right - b.right >= 1 && b.top - a.top >= 1 && a.bottom - b.bottom >= 1 })`))
+  await js(`document.querySelector('[data-slot=color-picker-slider][data-channel=hue] [data-slot=color-picker-slider-thumb]')?.focus()`)
+  await b.key("\uE014")
+  await sleep(200)
+  check("ColorPicker hue moves with the arrow keys", (await hex()) !== "#ef4444" && (await formValue()) !== form0, await hex())
+  await b.escape()
+  await sleep(300)
   const radios = () => js(`JSON.stringify([...document.querySelectorAll('[data-slot=radio-group-item]')].map((e) => e.dataset.state))`)
   const radio = (n: number) => `document.querySelectorAll('[data-slot=radio-group-item]')[${n}]`
   check("RadioGroup starts on its default", (await radios()) === '["checked","unchecked","unchecked"]', await radios())
@@ -321,6 +359,18 @@ try {
   check("QrCode fills its box", await js(`(() => { const r = ${qr("site")}.getBoundingClientRect(), f = ${qr("site")}.querySelector('svg').getBoundingClientRect(); return r.width === 128 && f.width > 100 && f.width <= 128 })()`))
   check("QrCodeOverlay sits in the middle", await js(`(() => { const r = ${qr("other")}.getBoundingClientRect(), o = ${qr("other")}.querySelector('[data-slot=qr-code-overlay]').getBoundingClientRect(); return Math.abs(r.x + r.width / 2 - (o.x + o.width / 2)) < 1 && Math.abs(r.y + r.height / 2 - (o.y + o.height / 2)) < 1 })()`))
   check("Avatar falls back to initials", await js(`(() => { const f = document.querySelector(${JSON.stringify(part("avatar", "fallback"))}); return !!f && !f.hidden && f.textContent.includes('AB') })()`))
+  // Firefox has no EyeDropper API: stub one and reload to test the browsers that do.
+  await b.preload(`() => { window.EyeDropper = class { open() { return Promise.resolve({ sRGBHex: "#123456" }) } } }`)
+  await b.go(home)
+  await sleep(800)
+  await click("[data-slot=color-picker-trigger]")
+  await sleep(400)
+  check("ColorPicker shows the eyedropper where the browser has one", await js(`!!${eyeDropper}`))
+  await js(`${eyeDropper}?.click()`)
+  await sleep(300)
+  check("ColorPicker eyedropper sets the picked color", (await hex()) === "#123456", await hex())
+  await b.escape()
+  await sleep(300)
   await js(`document.documentElement.classList.add('dark')`)
   await sleep(200)
   check("Dark mode switches the theme", (await js(`getComputedStyle(document.documentElement).getPropertyValue('--background').trim()`)) !== bg)

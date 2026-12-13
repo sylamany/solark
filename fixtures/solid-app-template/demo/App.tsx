@@ -19,6 +19,15 @@ import {
 } from "~/components/ui/card"
 import { Checkbox, CheckboxLabel } from "~/components/ui/checkbox"
 import {
+  ColorPicker,
+  ColorPickerContent,
+  ColorPickerControl,
+  ColorPickerLabel,
+  ColorPickerSwatch,
+  ColorPickerSwatchGroup,
+  parseColor,
+} from "~/components/ui/color-picker"
+import {
   Combobox,
   ComboboxContent,
   ComboboxEmpty,
@@ -229,6 +238,17 @@ export default function App() {
       <ScrollArea data-demo="short" class="h-40 w-48 rounded-md border">
         <div class="p-4">Nothing to scroll.</div>
       </ScrollArea>
+      <ColorPicker name="accent" defaultValue={parseColor("#3b82f6")}>
+        <ColorPickerLabel>Accent color</ColorPickerLabel>
+        <ColorPickerControl />
+        <ColorPickerContent>
+          <ColorPickerSwatchGroup>
+            <For each={["#ef4444", "#22c55e", "#3b82f6"]}>
+              {(color) => <ColorPickerSwatch value={color} />}
+            </For>
+          </ColorPickerSwatchGroup>
+        </ColorPickerContent>
+      </ColorPicker>
       <RadioGroup defaultValue="all">
         <RadioGroupLabel>Notify me about</RadioGroupLabel>
         <RadioGroupItem value="all">All new messages</RadioGroupItem>
