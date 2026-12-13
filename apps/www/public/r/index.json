@@ -488,6 +488,25 @@
     ]
   },
   {
+    "name": "floating-panel",
+    "type": "registry:ui",
+    "title": "Floating Panel",
+    "description": "A window you can drag, resize, minimize and maximize.",
+    "dependencies": [
+      "@ark-ui/solid",
+      "lucide-solid"
+    ],
+    "registryDependencies": [
+      "utils"
+    ],
+    "files": [
+      {
+        "path": "registry/default/ui/floating-panel.tsx",
+        "type": "registry:ui"
+      }
+    ]
+  },
+  {
     "name": "input",
     "type": "registry:ui",
     "title": "Input",
@@ -893,6 +912,20 @@
     "files": [
       {
         "path": "registry/default/examples/dialog-demo.tsx",
+        "type": "registry:example"
+      }
+    ]
+  },
+  {
+    "name": "floating-panel-demo",
+    "type": "registry:example",
+    "description": "An example of floating-panel.",
+    "registryDependencies": [
+      "floating-panel"
+    ],
+    "files": [
+      {
+        "path": "registry/default/examples/floating-panel-demo.tsx",
         "type": "registry:example"
       }
     ]

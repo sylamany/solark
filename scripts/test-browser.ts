@@ -121,6 +121,20 @@ async function bidi(port: number) {
     },
     key,
     escape: () => key("\uE00C"),
+    /** Press the mouse at (x, y), move it by (dx, dy) and let go, as a real drag. */
+    drag: (x: number, y: number, dx: number, dy: number) =>
+      send("input.performActions", {
+        context,
+        actions: [{
+          type: "pointer", id: "mouse", parameters: { pointerType: "mouse" },
+          actions: [
+            { type: "pointerMove", x: Math.round(x), y: Math.round(y) },
+            { type: "pointerDown", button: 0 },
+            { type: "pointerMove", x: Math.round(x + dx), y: Math.round(y + dy), duration: 150 },
+            { type: "pointerUp", button: 0 },
+          ],
+        }],
+      }),
     screenshot: async (file: string) => {
       const r = await send("browsingContext.captureScreenshot", { context })
       writeFileSync(file, Buffer.from(r.result.data, "base64"))
@@ -173,7 +187,7 @@ try {
 
   // Rendering and styles
   check("all buttons rendered", (await js(`document.querySelectorAll('[data-slot=button]').length`)) >= 9)
-  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "color-picker", "combobox", "date-picker", "dialog-trigger", "input", "label", "pagination", "popover-trigger", "progress", "qr-code", "radio-group", "scroll-area", "select-trigger", "separator", "switch", "tabs", "textarea", "tooltip-trigger"]
+  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "color-picker", "combobox", "date-picker", "dialog-trigger", "floating-panel-trigger", "input", "label", "pagination", "popover-trigger", "progress", "qr-code", "radio-group", "scroll-area", "select-trigger", "separator", "switch", "tabs", "textarea", "tooltip-trigger"]
   const missing = await js(`JSON.stringify(${JSON.stringify(slots)}.filter((s) => !document.querySelector('[data-slot=' + s + ']')))`)
   check("every component rendered", missing === "[]", missing)
   const bg = await js(`getComputedStyle(document.documentElement).getPropertyValue('--background').trim()`)
@@ -206,6 +220,53 @@ try {
   await b.escape()
   await sleep(300)
 
+  const panel = `document.querySelector('[data-slot=floating-panel-content]')`
+  // Objects come back from BiDi in its own serialized form; send JSON instead.
+  const panelRect = async () => JSON.parse(await js(`(() => { const r = ${panel}.getBoundingClientRect(); return JSON.stringify({ x: r.x, y: r.y, w: r.width, h: r.height }) })()`))
+  const panelOpen = () => js(`!!${panel} && !${panel}.hidden`)
+  const panelBodyShown = () => js(`(() => { const b = document.querySelector('[data-slot=floating-panel-body]'); return !!b && !b.hidden && b.getBoundingClientRect().height > 0 })()`)
+  const stage = (name: string) => js(`document.querySelector('[data-slot=floating-panel-content] [data-stage=${name}]').click()`)
+  await click("button", "Open panel")
+  await sleep(400)
+  check("FloatingPanel opens", await panelOpen())
+  check("FloatingPanel stacks above a z-40 header", await onTop("floating-panel-content"))
+  check("FloatingPanel is a dialog named by its title", await js(`${panel}.getAttribute('role') === 'dialog' && document.getElementById(${panel}.getAttribute('aria-labelledby'))?.textContent === 'Notes'`))
+  const r0 = await panelRect()
+  const title = JSON.parse(await js(`(() => { const r = document.querySelector('[data-slot=floating-panel-title]').getBoundingClientRect(); return JSON.stringify({ x: r.x + 4, y: r.y + r.height / 2 }) })()`))
+  await b.drag(title.x, title.y, 120, 80)
+  await sleep(300)
+  const r1 = await panelRect()
+  check("FloatingPanel moves when its header is dragged", Math.abs(r1.x - r0.x - 120) <= 2 && Math.abs(r1.y - r0.y - 80) <= 2, JSON.stringify([r0, r1]))
+  await b.drag(r1.x + r1.w - 2, r1.y + r1.h - 2, 60, 40)
+  await sleep(300)
+  const r2 = await panelRect()
+  check("FloatingPanel resizes from its corner", Math.abs(r2.w - r1.w - 60) <= 2 && Math.abs(r2.h - r1.h - 40) <= 2 && Math.abs(r2.x - r1.x) <= 1, JSON.stringify([r1, r2]))
+  await stage("minimized")
+  await sleep(300)
+  check("FloatingPanel minimizes to its header", !(await panelBodyShown()) && (await panelRect()).h < r2.h, JSON.stringify(await panelRect()))
+  await stage("default")
+  await sleep(300)
+  const r3 = await panelRect()
+  check("FloatingPanel restores its size", (await panelBodyShown()) && Math.abs(r3.w - r2.w) <= 1 && Math.abs(r3.h - r2.h) <= 1, JSON.stringify(r3))
+  await stage("maximized")
+  await sleep(300)
+  const r4 = await panelRect()
+  check("FloatingPanel maximizes to the window", r4.w >= 1270 && r4.h >= 990, JSON.stringify(r4))
+  await stage("default")
+  await sleep(300)
+  await js(`document.querySelector('[data-slot=floating-panel-close]').click()`)
+  await sleep(300)
+  check("FloatingPanel closes from its close button", !(await panelOpen()))
+  await click("button", "Open panel")
+  await sleep(400)
+  const k0 = await panelRect()
+  await js(`${panel}.focus()`)
+  await b.key("\uE014")
+  await sleep(200)
+  check("FloatingPanel moves with the arrow keys", (await panelRect()).x > k0.x, JSON.stringify([k0, await panelRect()]))
+  await b.escape()
+  await sleep(300)
+  check("FloatingPanel closes on Escape", !(await panelOpen()))
   await click("[data-slot=select-trigger]")
   await sleep(400)
   check("Select opens", await isOpen("select"))

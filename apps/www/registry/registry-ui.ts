@@ -36,6 +36,7 @@ export const ui_items: RegistryItem[] = [
   ui("combobox", "A text field with a filtered list of options to pick from.", [ARK, ICONS]),
   ui("date-picker", "A field for a date or a date range, with a calendar to pick from.", [ARK, ICONS]),
   ui("dialog", "A window over the page that asks for attention.", [ARK, ICONS]),
+  ui("floating-panel", "A window you can drag, resize, minimize and maximize.", [ARK, ICONS]),
   ui("input", "A text field."),
   ui("label", "An accessible label for a control.", [ARK]),
   ui("pagination", "Buttons for moving between pages of content.", [ARK, ICONS], ["button"]),
