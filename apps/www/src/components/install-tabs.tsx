@@ -43,7 +43,7 @@ export function InstallTabs(props: { command?: string; packages?: string[]; run?
   return (
     <Tabs
       value={runner()}
-      onValueChange={(d) => chooseRunner(d.value)}
+      onValueChange={(d) => d.value && chooseRunner(d.value)}
       class="gap-0 overflow-hidden rounded-lg border"
     >
       <TabsList class="bg-muted/40 h-10 w-full justify-start rounded-none border-b px-2">

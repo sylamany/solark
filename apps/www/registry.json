@@ -411,6 +411,63 @@
       ]
     },
     {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "Color Picker",
+      "description": "A control for picking a color, with a hex field and a popup picker.",
+      "dependencies": [
+        "@ark-ui/solid@^6.0.0",
+        "@lucide/solid"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/color-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "A text field with a filtered list of options to pick from.",
+      "dependencies": [
+        "@ark-ui/solid@^6.0.0",
+        "@lucide/solid"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/combobox.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date Picker",
+      "description": "A field for a date or a date range, with a calendar to pick from.",
+      "dependencies": [
+        "@ark-ui/solid@^6.0.0",
+        "@lucide/solid"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/date-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "dialog",
       "type": "registry:ui",
       "title": "Dialog",
@@ -425,6 +482,25 @@
       "files": [
         {
           "path": "registry/default/ui/dialog.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "floating-panel",
+      "type": "registry:ui",
+      "title": "Floating Panel",
+      "description": "A window you can drag, resize, minimize and maximize.",
+      "dependencies": [
+        "@ark-ui/solid@^6.0.0",
+        "@lucide/solid"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/floating-panel.tsx",
           "type": "registry:ui"
         }
       ]
@@ -459,6 +535,26 @@
       "files": [
         {
           "path": "registry/default/ui/label.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Buttons for moving between pages of content.",
+      "dependencies": [
+        "@ark-ui/solid@^6.0.0",
+        "@lucide/solid"
+      ],
+      "registryDependencies": [
+        "utils",
+        "button"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/pagination.tsx",
           "type": "registry:ui"
         }
       ]
@@ -500,6 +596,60 @@
       ]
     },
     {
+      "name": "qr-code",
+      "type": "registry:ui",
+      "title": "QR Code",
+      "description": "A QR code drawn from a text or link.",
+      "dependencies": [
+        "@ark-ui/solid@^6.0.0"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/qr-code.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio Group",
+      "description": "A set of options where only one can be picked.",
+      "dependencies": [
+        "@ark-ui/solid@^6.0.0"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/radio-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "Scroll Area",
+      "description": "A scrollable region with styled scrollbars.",
+      "dependencies": [
+        "@ark-ui/solid@^6.0.0"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/scroll-area.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
@@ -532,6 +682,24 @@
       "files": [
         {
           "path": "registry/default/ui/separator.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "A handle you drag along a track to pick a value or a range.",
+      "dependencies": [
+        "@ark-ui/solid@^6.0.0"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/slider.tsx",
           "type": "registry:ui"
         }
       ]
@@ -584,6 +752,25 @@
       "files": [
         {
           "path": "registry/default/ui/textarea.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "A short message that pops up and goes away on its own.",
+      "dependencies": [
+        "@ark-ui/solid@^6.0.0",
+        "@lucide/solid"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/toast.tsx",
           "type": "registry:ui"
         }
       ]
@@ -691,6 +878,48 @@
       ]
     },
     {
+      "name": "color-picker-demo",
+      "type": "registry:example",
+      "description": "An example of color-picker.",
+      "registryDependencies": [
+        "color-picker"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/color-picker-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "combobox-demo",
+      "type": "registry:example",
+      "description": "An example of combobox.",
+      "registryDependencies": [
+        "combobox"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/combobox-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "date-picker-demo",
+      "type": "registry:example",
+      "description": "An example of date-picker.",
+      "registryDependencies": [
+        "date-picker"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/date-picker-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "dialog-demo",
       "type": "registry:example",
       "description": "An example of dialog.",
@@ -700,6 +929,20 @@
       "files": [
         {
           "path": "registry/default/examples/dialog-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "floating-panel-demo",
+      "type": "registry:example",
+      "description": "An example of floating-panel.",
+      "registryDependencies": [
+        "floating-panel"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/floating-panel-demo.tsx",
           "type": "registry:example"
         }
       ]
@@ -733,6 +976,20 @@
       ]
     },
     {
+      "name": "pagination-demo",
+      "type": "registry:example",
+      "description": "An example of pagination.",
+      "registryDependencies": [
+        "pagination"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/pagination-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "popover-demo",
       "type": "registry:example",
       "description": "An example of popover.",
@@ -761,6 +1018,48 @@
       ]
     },
     {
+      "name": "qr-code-demo",
+      "type": "registry:example",
+      "description": "An example of qr-code.",
+      "registryDependencies": [
+        "qr-code"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/qr-code-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "radio-group-demo",
+      "type": "registry:example",
+      "description": "An example of radio-group.",
+      "registryDependencies": [
+        "radio-group"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/radio-group-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "scroll-area-demo",
+      "type": "registry:example",
+      "description": "An example of scroll-area.",
+      "registryDependencies": [
+        "scroll-area"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/scroll-area-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
       "name": "select-demo",
       "type": "registry:example",
       "description": "An example of select.",
@@ -784,6 +1083,20 @@
       "files": [
         {
           "path": "registry/default/examples/separator-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "slider-demo",
+      "type": "registry:example",
+      "description": "An example of slider.",
+      "registryDependencies": [
+        "slider"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/slider-demo.tsx",
           "type": "registry:example"
         }
       ]
@@ -826,6 +1139,20 @@
       "files": [
         {
           "path": "registry/default/examples/textarea-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "toast-demo",
+      "type": "registry:example",
+      "description": "An example of toast.",
+      "registryDependencies": [
+        "toast"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/toast-demo.tsx",
           "type": "registry:example"
         }
       ]

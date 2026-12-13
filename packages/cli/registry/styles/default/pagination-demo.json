@@ -1,0 +1,16 @@
+{
+  "$schema": "https://sylamany.github.io/solark/schema/registry-item.json",
+  "name": "pagination-demo",
+  "type": "registry:example",
+  "description": "An example of pagination.",
+  "registryDependencies": [
+    "pagination"
+  ],
+  "files": [
+    {
+      "path": "registry/default/examples/pagination-demo.tsx",
+      "type": "registry:example",
+      "content": "import {\n  Pagination,\n  PaginationItems,\n  PaginationNext,\n  PaginationPrevious,\n} from \"@/registry/default/ui/pagination\"\n\nexport default function PaginationDemo() {\n  return (\n    <Pagination count={100} pageSize={10}>\n      <PaginationPrevious />\n      <PaginationItems />\n      <PaginationNext />\n    </Pagination>\n  )\n}\n"
+    }
+  ]
+}

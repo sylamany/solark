@@ -100,21 +100,40 @@ async function bidi(port: number) {
   await send("session.new", { capabilities: {} })
   await send("session.subscribe", { events: ["log.entryAdded"] })
   const context = (await send("browsingContext.getTree")).result.contexts[0].context
+  /** Press a key for real (WebDriver codes: \uE00C Escape, \uE007 Enter, \uE010 End, \uE011 Home, \uE012-\uE015 Left/Up/Right/Down). */
+  const key = (value: string) =>
+    send("input.performActions", {
+      context,
+      actions: [{ type: "key", id: "kb", actions: [{ type: "keyDown", value }, { type: "keyUp", value }] }],
+    })
   return {
     errors,
     close: () => ws.close(),
     viewport: (width: number, height: number) =>
       send("browsingContext.setViewport", { context, viewport: { width, height } }),
     go: (url: string) => send("browsingContext.navigate", { context, url, wait: "complete" }),
+    /** Run `fn` (a function's source) in every page this tab loads from now on, before its scripts. */
+    preload: (fn: string) => send("script.addPreloadScript", { functionDeclaration: fn, contexts: [context] }),
     js: async (expression: string): Promise<any> => {
       const r = await send("script.evaluate", { target: { context }, expression, awaitPromise: true })
       if (r.result?.exceptionDetails) return `ERR ${r.result.exceptionDetails.text}`
       return r.result?.result?.value
     },
-    escape: () =>
+    key,
+    escape: () => key("\uE00C"),
+    /** Press the mouse at (x, y), move it by (dx, dy) and let go, as a real drag. */
+    drag: (x: number, y: number, dx: number, dy: number) =>
       send("input.performActions", {
         context,
-        actions: [{ type: "key", id: "kb", actions: [{ type: "keyDown", value: "" }, { type: "keyUp", value: "" }] }],
+        actions: [{
+          type: "pointer", id: "mouse", parameters: { pointerType: "mouse" },
+          actions: [
+            { type: "pointerMove", x: Math.round(x), y: Math.round(y) },
+            { type: "pointerDown", button: 0 },
+            { type: "pointerMove", x: Math.round(x + dx), y: Math.round(y + dy), duration: 150 },
+            { type: "pointerUp", button: 0 },
+          ],
+        }],
       }),
     screenshot: async (file: string) => {
       const r = await send("browsingContext.captureScreenshot", { context })
@@ -149,7 +168,8 @@ try {
 
   const b = await bidi(bidiPort)
   await b.viewport(1280, 1000)
-  await b.go(`http://127.0.0.1:${previewPort}/`)
+  const home = `http://127.0.0.1:${previewPort}/`
+  await b.go(home)
   await sleep(800)
   const js = b.js
   /** Click a control the way a user would: Ark's triggers act on focus, then click. */
@@ -167,7 +187,7 @@ try {
 
   // Rendering and styles
   check("all buttons rendered", (await js(`document.querySelectorAll('[data-slot=button]').length`)) >= 9)
-  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "dialog-trigger", "input", "label", "popover-trigger", "progress", "select-trigger", "separator", "switch", "tabs", "textarea", "tooltip-trigger"]
+  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "color-picker", "combobox", "date-picker", "dialog-trigger", "floating-panel-trigger", "input", "label", "pagination", "popover-trigger", "progress", "qr-code", "radio-group", "scroll-area", "select-trigger", "separator", "slider", "switch", "tabs", "textarea", "tooltip-trigger"]
   const missing = await js(`JSON.stringify(${JSON.stringify(slots)}.filter((s) => !document.querySelector('[data-slot=' + s + ']')))`)
   check("every component rendered", missing === "[]", missing)
   const bg = await js(`getComputedStyle(document.documentElement).getPropertyValue('--background').trim()`)
@@ -200,6 +220,53 @@ try {
   await b.escape()
   await sleep(300)
 
+  const panel = `document.querySelector('[data-slot=floating-panel-content]')`
+  // Objects come back from BiDi in its own serialized form; send JSON instead.
+  const panelRect = async () => JSON.parse(await js(`(() => { const r = ${panel}.getBoundingClientRect(); return JSON.stringify({ x: r.x, y: r.y, w: r.width, h: r.height }) })()`))
+  const panelOpen = () => js(`!!${panel} && !${panel}.hidden`)
+  const panelBodyShown = () => js(`(() => { const b = document.querySelector('[data-slot=floating-panel-body]'); return !!b && !b.hidden && b.getBoundingClientRect().height > 0 })()`)
+  const stage = (name: string) => js(`document.querySelector('[data-slot=floating-panel-content] [data-stage=${name}]').click()`)
+  await click("button", "Open panel")
+  await sleep(400)
+  check("FloatingPanel opens", await panelOpen())
+  check("FloatingPanel stacks above a z-40 header", await onTop("floating-panel-content"))
+  check("FloatingPanel is a dialog named by its title", await js(`${panel}.getAttribute('role') === 'dialog' && document.getElementById(${panel}.getAttribute('aria-labelledby'))?.textContent === 'Notes'`))
+  const r0 = await panelRect()
+  const title = JSON.parse(await js(`(() => { const r = document.querySelector('[data-slot=floating-panel-title]').getBoundingClientRect(); return JSON.stringify({ x: r.x + 4, y: r.y + r.height / 2 }) })()`))
+  await b.drag(title.x, title.y, 120, 80)
+  await sleep(300)
+  const r1 = await panelRect()
+  check("FloatingPanel moves when its header is dragged", Math.abs(r1.x - r0.x - 120) <= 2 && Math.abs(r1.y - r0.y - 80) <= 2, JSON.stringify([r0, r1]))
+  await b.drag(r1.x + r1.w - 2, r1.y + r1.h - 2, 60, 40)
+  await sleep(300)
+  const r2 = await panelRect()
+  check("FloatingPanel resizes from its corner", Math.abs(r2.w - r1.w - 60) <= 2 && Math.abs(r2.h - r1.h - 40) <= 2 && Math.abs(r2.x - r1.x) <= 1, JSON.stringify([r1, r2]))
+  await stage("minimized")
+  await sleep(300)
+  check("FloatingPanel minimizes to its header", !(await panelBodyShown()) && (await panelRect()).h < r2.h, JSON.stringify(await panelRect()))
+  await stage("default")
+  await sleep(300)
+  const r3 = await panelRect()
+  check("FloatingPanel restores its size", (await panelBodyShown()) && Math.abs(r3.w - r2.w) <= 1 && Math.abs(r3.h - r2.h) <= 1, JSON.stringify(r3))
+  await stage("maximized")
+  await sleep(300)
+  const r4 = await panelRect()
+  check("FloatingPanel maximizes to the window", r4.w >= 1270 && r4.h >= 990, JSON.stringify(r4))
+  await stage("default")
+  await sleep(300)
+  await js(`document.querySelector('[data-slot=floating-panel-close]').click()`)
+  await sleep(300)
+  check("FloatingPanel closes from its close button", !(await panelOpen()))
+  await click("button", "Open panel")
+  await sleep(400)
+  const k0 = await panelRect()
+  await js(`${panel}.focus()`)
+  await b.key("\uE014")
+  await sleep(200)
+  check("FloatingPanel moves with the arrow keys", (await panelRect()).x > k0.x, JSON.stringify([k0, await panelRect()]))
+  await b.escape()
+  await sleep(300)
+  check("FloatingPanel closes on Escape", !(await panelOpen()))
   await click("[data-slot=select-trigger]")
   await sleep(400)
   check("Select opens", await isOpen("select"))
@@ -211,6 +278,36 @@ try {
     await sleep(150)
   }
   check("Select picks an option with the keyboard", (await js(`document.querySelector('[data-slot=select-trigger]').textContent`)).includes("Banana"))
+
+  const comboInput = `document.querySelector('[data-slot=combobox-input]')`
+  const comboType = (text: string) =>
+    js(`(() => { const i = ${comboInput}; i.focus(); i.dispatchEvent(new FocusEvent('focusin', { bubbles: true })); i.value = ${JSON.stringify(text)}; i.dispatchEvent(new InputEvent('input', { bubbles: true, data: ${JSON.stringify(text)} })) })()`)
+  const comboItems = () => js(`JSON.stringify([...document.querySelectorAll('[data-slot=combobox-item]')].map((e) => e.textContent.trim()))`)
+  await comboType("s")
+  await sleep(400)
+  check("Combobox opens on typing", await isOpen("combobox"))
+  check("Combobox stacks above a z-40 header", await onTop("combobox-content"))
+  check("Combobox filters as you type", (await comboItems()) === '["Solid","Svelte"]', await comboItems())
+  await click("[data-slot=combobox-item]", "Svelte")
+  await sleep(300)
+  check("Combobox picks an option", (await js(`${comboInput}.value`)) === "Svelte", await js(`${comboInput}.value`))
+  await click("[data-slot=combobox-trigger]")
+  await sleep(400)
+  check("Combobox shows every option when reopened", (await comboItems()) === '["Solid","React","Svelte","Vue"]', await comboItems())
+  await b.escape()
+  await sleep(300)
+  await comboType("v")
+  await sleep(400)
+  for (const key of ["ArrowDown", "Enter"]) {
+    await js(`${comboInput}.dispatchEvent(new KeyboardEvent('keydown', { key: '${key}', bubbles: true, cancelable: true }))`)
+    await sleep(150)
+  }
+  check("Combobox picks an option with the keyboard", (await js(`${comboInput}.value`)) === "Svelte", await js(`${comboInput}.value`))
+  await comboType("zzz")
+  await sleep(400)
+  check("Combobox shows its empty state", await js(`!!document.querySelector('[data-slot=combobox-empty]')?.textContent.includes('No framework')`))
+  await b.escape()
+  await sleep(300)
   await js(`document.getElementById('z40').remove()`)
 
   // Form controls and disclosure
@@ -237,10 +334,203 @@ try {
   await js(`(() => { const t = document.querySelector('[data-slot=tooltip-trigger]'); t.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse' })); t.dispatchEvent(new FocusEvent('focusin', { bubbles: true })) })()`)
   await sleep(600)
   check("Tooltip opens without delay", await isOpen("tooltip"))
+  await click("button", "Show toast")
+  await sleep(500)
+  check("Toast shows", await isOpen("toast", "root"))
+  await click("[data-slot=toast-close]")
+  await sleep(800)
+  check("Toast closes", !(await js(`!!document.querySelector('[data-slot=toast][data-state=open]')`)))
+  const currentPage = () => js(`document.querySelector('[data-slot=pagination] [aria-current=page]')?.textContent.trim()`)
+  check("Pagination starts on page 1", (await currentPage()) === "1" && (await js(`document.querySelector('[data-slot=pagination-previous]').disabled`)))
+  await click("[data-slot=pagination-next]")
+  await sleep(300)
+  check("Pagination goes to the next page", (await currentPage()) === "2", await currentPage())
+  await js(`(() => { const el = [...document.querySelectorAll('[data-slot=pagination-item]')].find((x) => x.textContent.trim() === '5'); el.focus(); el.click() })()`)
+  await sleep(300)
+  check("Pagination picks a page", (await currentPage()) === "5", await currentPage())
+  check("Pagination keeps focus on the picked page", (await js(`document.activeElement?.textContent.trim()`)) === "5")
+  const scrollViewport = (demo: string) => `document.querySelector('[data-demo=${demo}] [data-slot=scroll-area-viewport]')`
+  const scrollbar = (demo: string, orientation: string) => `document.querySelector('[data-demo=${demo}] [data-slot=scroll-area-scrollbar][data-orientation=${orientation}]')`
+  const thumbY = () => js(`new DOMMatrix(getComputedStyle(${scrollbar("rows", "vertical")}.firstElementChild).transform).m42`)
+  const thumbY0 = await thumbY()
+  await js(`${scrollViewport("rows")}.scrollTop = 200`)
+  await sleep(300)
+  check("ScrollArea thumb follows scrolling", thumbY0 === 0 && (await thumbY()) > 0, `${thumbY0} → ${await thumbY()}`)
+  check("ScrollArea hides the native scrollbar", (await js(`getComputedStyle(${scrollViewport("rows")}).scrollbarWidth`)) === "none")
+  check("ScrollArea viewport takes keyboard focus", await js(`${scrollViewport("rows")}.tabIndex === 0 && ${scrollViewport("short")}.tabIndex === -1`))
+  const visibility = (demo: string) => js(`getComputedStyle(${scrollbar(demo, "vertical")}).visibility`)
+  check("ScrollArea hides its scrollbar when nothing overflows", (await visibility("rows")) === "visible" && (await visibility("short")) === "hidden")
+  const thumbX = () => js(`new DOMMatrix(getComputedStyle(${scrollbar("wide", "horizontal")}.firstElementChild).transform).m41`)
+  await js(`${scrollViewport("wide")}.scrollTo(100, 0)`)
+  await sleep(300)
+  check("ScrollArea scrolls sideways", (await thumbX()) > 0, await thumbX())
+  check("ScrollArea scrollbars don't overlap", await js(`${scrollbar("wide", "vertical")}.getBoundingClientRect().bottom <= ${scrollbar("wide", "horizontal")}.getBoundingClientRect().top + 0.5 && ${scrollbar("wide", "horizontal")}.getBoundingClientRect().height === 10`))
+  const thumbs = (demo: string) => `[...document.querySelectorAll('[data-demo=${demo}] [data-slot=slider-thumb]')]`
+  const values = (demo: string) => js(`JSON.stringify(${thumbs(demo)}.map((t) => Number(t.getAttribute('aria-valuenow'))))`)
+  const box = async (selector: string) => JSON.parse(await js(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return JSON.stringify({ x: r.x, y: r.y, w: r.width, h: r.height }) })()`))
+  // Focus the way a user does: headless Firefox fires no focus event for a bare .focus().
+  const focusThumb = (demo: string) => js(`(() => { const t = ${thumbs(demo)}[0]; t.focus(); t.dispatchEvent(new FocusEvent('focusin', { bubbles: true })) })()`)
+  // Pointer input only lands inside the viewport, so bring the sliders into it before measuring.
+  await js(`document.querySelector('[data-demo=price]').scrollIntoView({ block: "center" })`)
+  await sleep(200)
+  check("Slider shows its default", (await values("volume")) === "[50]", await values("volume"))
+  const range = await box("[data-demo=volume] [data-slot=slider-range]"), track = await box("[data-demo=volume] [data-slot=slider-track]")
+  check("Slider fills up to its value", Math.abs(range.w / track.w - 0.5) < 0.02, `${range.w}/${track.w}`)
+  check("Slider thumb is named by its label", await js(`(() => { const t = ${thumbs("volume")}[0]; return t.getAttribute('role') === 'slider' && document.getElementById(t.getAttribute('aria-labelledby'))?.textContent === 'Volume' })()`))
+  await focusThumb("volume")
+  await b.key("\uE014")
+  await sleep(100)
+  check("Slider steps with the arrow keys", (await values("volume")) === "[51]", await values("volume"))
+  check("Slider shows its value", (await js(`document.querySelector('[data-demo=volume] [data-slot=slider-value]').textContent.trim()`)) === "51")
+  await b.key("\uE010")
+  await sleep(100)
+  check("Slider goes to the end with End", (await values("volume")) === "[100]", await values("volume"))
+  await b.key("\uE011")
+  await sleep(100)
+  check("Slider goes to the start with Home", (await values("volume")) === "[0]", await values("volume"))
+  // Ark keeps the 16px thumb inside the track, so values run from 8px in to 8px short of the end.
+  await b.drag(track.x + 8 + (track.w - 16) * 0.75, track.y + track.h / 2, 0, 0)
+  await sleep(150)
+  check("Slider jumps to a click on the track", (await values("volume")) === "[75]", await values("volume"))
+  const thumb = await box("[data-demo=volume] [data-slot=slider-thumb]")
+  await b.drag(thumb.x + thumb.w / 2, thumb.y + thumb.h / 2, -(track.w - 16) * 0.25, 0)
+  await sleep(150)
+  check("Slider follows a dragged thumb", (await values("volume")) === "[50]", await values("volume"))
+  check("Slider fills a form field", (await js(`document.querySelector('input[name=volume]')?.value`)) === "50")
+  check("Slider range has a thumb per value", (await values("price")) === "[20,80]", await values("price"))
+  check("Slider range names each thumb", await js(`${thumbs("price")}.map((t) => t.getAttribute('aria-label')).join() === 'Minimum price,Maximum price'`))
+  const eq = await box("[data-demo=eq] [data-slot=slider-control]")
+  check("Slider stands up when vertical", eq.h > eq.w * 4, JSON.stringify(eq))
+  await focusThumb("eq")
+  await b.key("\uE013")
+  await sleep(100)
+  check("Slider vertical goes up with ArrowUp", (await values("eq")) === "[31]", await values("eq"))
+  const dateInputs = (demo: string) => js(`JSON.stringify([...document.querySelectorAll('[data-demo=${demo}] [data-slot=date-picker-input]')].map((i) => i.value))`)
+  const openCalendar = `document.querySelector('[data-slot=date-picker-content][data-state=open]')`
+  const heading = () => js(`${openCalendar}?.querySelector('[data-slot=date-picker-view-trigger]')?.textContent.trim()`)
+  const pickDay = (day: string) =>
+    js(`[...${openCalendar}.querySelectorAll('[data-slot=date-picker-day]')].find((d) => d.textContent.trim() === '${day}' && !d.hasAttribute('data-outside-range'))?.click()`)
+  check("DatePicker shows its default", (await dateInputs("due")) === '["15/03/2026"]', await dateInputs("due"))
+  await js(`(() => { const i = document.querySelector('[data-demo=due] [data-slot=date-picker-input]'); i.focus(); i.value = '25/04/2026' })()`)
+  await b.key("\uE007")
+  await sleep(200)
+  check("DatePicker reads a typed date as dd/mm/yyyy", (await dateInputs("due")) === '["25/04/2026"]', await dateInputs("due"))
+  await js(`(() => { const d = document.createElement('div'); d.id = 'z40'; d.style.cssText = 'position:fixed;inset:0;z-index:40'; document.body.appendChild(d) })()`)
+  await click("[data-demo=due] [data-slot=date-picker-trigger]")
+  await sleep(400)
+  check("DatePicker opens", !!(await js(`!!${openCalendar}`)))
+  check("DatePicker stacks above a z-40 header", await onTop("date-picker-content"))
+  await js(`document.getElementById('z40').remove()`)
+  check("DatePicker opens on the selected month", (await heading()) === "April 2026", await heading())
+  check("DatePicker weeks start on Sunday", (await js(`${openCalendar}.querySelector('thead th')?.getAttribute('aria-label')`)) === "Sunday")
+  check("DatePicker days show the normal cursor", (await js(`getComputedStyle(${openCalendar}.querySelector('[data-slot=date-picker-day]')).cursor`)) === "default")
+  check("DatePicker marks the selected day", (await js(`${openCalendar}.querySelector('[data-slot=date-picker-day][data-selected]')?.textContent.trim()`)) === "25")
+  await js(`${openCalendar}.querySelector('[data-slot=date-picker-next]').click()`)
+  await sleep(200)
+  check("DatePicker goes to the next month", (await heading()) === "May 2026", await heading())
+  await js(`${openCalendar}.querySelector('[data-slot=date-picker-prev]').click()`)
+  await sleep(200)
+  check("DatePicker goes to the previous month", (await heading()) === "April 2026", await heading())
+  await pickDay("10")
+  await sleep(400)
+  check("DatePicker picks a day and closes", (await dateInputs("due")) === '["10/04/2026"]' && !(await js(`!!${openCalendar}`)), await dateInputs("due"))
+  await click("[data-demo=due] [data-slot=date-picker-trigger]")
+  await sleep(400)
+  await b.key("\uE014")
+  await b.key("\uE007")
+  await sleep(400)
+  check("DatePicker picks a day with the keyboard", (await dateInputs("due")) === '["11/04/2026"]', await dateInputs("due"))
+  await click("[data-demo=due] [data-slot=date-picker-trigger]")
+  await sleep(400)
+  await js(`${openCalendar}.querySelector('[data-slot=date-picker-view-trigger]').click()`)
+  await sleep(200)
+  check("DatePicker switches to months", await js(`[...${openCalendar}.querySelectorAll('[data-slot=date-picker-month]')].some((m) => m.textContent.trim() === 'Jun')`))
+  await js(`[...${openCalendar}.querySelectorAll('[data-slot=date-picker-month]')].find((m) => m.textContent.trim() === 'Jun').click()`)
+  await sleep(200)
+  check("DatePicker goes back to days on the picked month", (await heading()) === "June 2026", await heading())
+  await b.escape()
+  await sleep(300)
+  await click("[data-demo=trip] [data-slot=date-picker-trigger]")
+  await sleep(400)
+  check("DatePicker range opens on its focused month", (await heading()) === "July 2026", await heading())
+  await pickDay("5")
+  await sleep(150)
+  await pickDay("9")
+  await sleep(400)
+  check("DatePicker picks a range", (await dateInputs("trip")) === '["05/07/2026","09/07/2026"]', await dateInputs("trip"))
+  await b.escape()
+  await sleep(300)
+  const colorInput = `document.querySelector('[data-slot=color-picker-input]')`
+  const hex = () => js(`${colorInput}.value.toLowerCase()`)
+  const formValue = () => js(`document.querySelector('input[name=accent]')?.value`)
+  check("ColorPicker shows its default", (await hex()) === "#3b82f6", await hex())
+  check("ColorPicker trigger shows the color", (await js(`getComputedStyle(document.querySelector('[data-slot=color-picker-trigger] [data-slot=color-picker-value-swatch]')).backgroundColor`)) === "rgb(59, 130, 246)")
+  await js(`(() => { const i = ${colorInput}; i.focus(); i.dispatchEvent(new FocusEvent('focusin', { bubbles: true })); i.value = '#00ff00'; i.dispatchEvent(new Event('input', { bubbles: true })) })()`)
+  await b.key("\uE007")
+  await sleep(200)
+  check("ColorPicker takes a typed hex", (await hex()) === "#00ff00", await hex())
+  const form0 = await formValue()
+  check("ColorPicker fills a form field", typeof form0 === "string" && form0.length > 0, form0)
+  await js(`(() => { const d = document.createElement('div'); d.id = 'z40'; d.style.cssText = 'position:fixed;inset:0;z-index:40'; document.body.appendChild(d) })()`)
+  await click("[data-slot=color-picker-trigger]")
+  await sleep(400)
+  check("ColorPicker opens", await isOpen("color-picker"))
+  check("ColorPicker stacks above a z-40 header", await onTop("color-picker-content"))
+  await js(`document.getElementById('z40').remove()`)
+  await click("[data-slot=color-picker-swatch]")
+  await sleep(200)
+  check("ColorPicker swatches are painted, not just the checkerboard", await js(`[...document.querySelectorAll('[data-slot=color-picker-value-swatch],[data-slot=color-picker-swatch-color]')].every((e) => { const r = e.getBoundingClientRect(); return r.width >= 16 && r.height >= 16 })`))
+  const eyeDropper = `document.querySelector('[data-slot=color-picker-eye-dropper]')`
+  check("ColorPicker hides the eyedropper where the browser has none", await js(`!('EyeDropper' in window) && !${eyeDropper}`))
+  check("ColorPicker picks a swatch", (await hex()) === "#ef4444", await hex())
+  const alphaBefore = await formValue()
+  await js(`document.querySelector('[data-slot=color-picker-slider][data-channel=alpha] [data-slot=color-picker-slider-thumb]')?.focus()`)
+  for (let i = 0; i < 5; i++) await b.key("\uE012")
+  await sleep(200)
+  check("ColorPicker alpha slider changes the opacity", String(alphaBefore).endsWith(", 1)") && String(await formValue()).endsWith(", 0.95)"), await formValue())
+  check("ColorPicker checkerboard stays clear of the swatch's rounded edge", await js(`[...document.querySelectorAll('[data-slot=color-picker-value-swatch],[data-slot=color-picker-swatch-color]')].every((sw) => { const g = sw.parentElement.querySelector('[data-slot=color-picker-checkerboard]'); if (!g) return false; const a = sw.getBoundingClientRect(), b = g.getBoundingClientRect(); return b.left - a.left >= 1 && a.right - b.right >= 1 && b.top - a.top >= 1 && a.bottom - b.bottom >= 1 })`))
+  await js(`document.querySelector('[data-slot=color-picker-slider][data-channel=hue] [data-slot=color-picker-slider-thumb]')?.focus()`)
+  await b.key("\uE014")
+  await sleep(200)
+  check("ColorPicker hue moves with the arrow keys", (await hex()) !== "#ef4444" && (await formValue()) !== form0, await hex())
+  await b.escape()
+  await sleep(300)
+  const radios = () => js(`JSON.stringify([...document.querySelectorAll('[data-slot=radio-group-item]')].map((e) => e.dataset.state))`)
+  const radio = (n: number) => `document.querySelectorAll('[data-slot=radio-group-item]')[${n}]`
+  check("RadioGroup starts on its default", (await radios()) === '["checked","unchecked","unchecked"]', await radios())
+  check("RadioGroup is labelled", await js(`(() => { const g = document.querySelector('[data-slot=radio-group]'); return g.getAttribute('role') === 'radiogroup' && document.getElementById(g.getAttribute('aria-labelledby'))?.textContent === 'Notify me about' })()`))
+  await js(`${radio(1)}.click()`)
+  await sleep(200)
+  check("RadioGroup selects one item at a time", (await radios()) === '["unchecked","checked","unchecked"]', await radios())
+  await js(`${radio(1)}.querySelector('input').focus()`)
+  await b.key("\uE015")
+  await sleep(200)
+  check("RadioGroup moves with the arrow keys", (await radios()) === '["unchecked","unchecked","checked"]', await radios())
+  check("RadioGroup shows a dot on the selected item only", await js(`[...document.querySelectorAll('[data-slot=radio-group-indicator]')].map((e) => getComputedStyle(e).visibility).join() === 'hidden,hidden,visible'`), await js(`[...document.querySelectorAll('[data-slot=radio-group-indicator]')].map((e) => getComputedStyle(e).visibility).join()`))
+  const qr = (demo: string) => `document.querySelector('[data-demo=${demo}]')`
+  const qrPath = (demo: string) => js(`${qr(demo)}.querySelector('path')?.getAttribute('d') ?? ''`)
+  check("QrCode draws a pattern", (await qrPath("site")).length > 100)
+  check("QrCode draws a different pattern per value", (await qrPath("site")) !== (await qrPath("other")))
+  check("QrCode is an image named by its value", await js(`${qr("site")}.getAttribute('role') === 'img' && ${qr("site")}.getAttribute('aria-label') === 'https://example.com'`))
+  check("QrCode fills its box", await js(`(() => { const r = ${qr("site")}.getBoundingClientRect(), f = ${qr("site")}.querySelector('svg').getBoundingClientRect(); return r.width === 128 && f.width > 100 && f.width <= 128 })()`))
+  check("QrCodeOverlay sits in the middle", await js(`(() => { const r = ${qr("other")}.getBoundingClientRect(), o = ${qr("other")}.querySelector('[data-slot=qr-code-overlay]').getBoundingClientRect(); return Math.abs(r.x + r.width / 2 - (o.x + o.width / 2)) < 1 && Math.abs(r.y + r.height / 2 - (o.y + o.height / 2)) < 1 })()`))
   check("Avatar falls back to initials", await js(`(() => { const f = document.querySelector(${JSON.stringify(part("avatar", "fallback"))}); return !!f && !f.hidden && f.textContent.includes('AB') })()`))
+  // Firefox has no EyeDropper API: stub one and reload to test the browsers that do.
+  await b.preload(`() => { window.EyeDropper = class { open() { return Promise.resolve({ sRGBHex: "#123456" }) } } }`)
+  await b.go(home)
+  await sleep(800)
+  await click("[data-slot=color-picker-trigger]")
+  await sleep(400)
+  check("ColorPicker shows the eyedropper where the browser has one", await js(`!!${eyeDropper}`))
+  await js(`${eyeDropper}?.click()`)
+  await sleep(300)
+  check("ColorPicker eyedropper sets the picked color", (await hex()) === "#123456", await hex())
+  await b.escape()
+  await sleep(300)
   await js(`document.documentElement.classList.add('dark')`)
   await sleep(200)
   check("Dark mode switches the theme", (await js(`getComputedStyle(document.documentElement).getPropertyValue('--background').trim()`)) !== bg)
+  check("QrCode stays dark on light in dark mode", await js(`(() => { const s = getComputedStyle(${qr("site")}), p = getComputedStyle(${qr("site")}.querySelector('path')); return s.backgroundColor === 'rgb(255, 255, 255)' && p.fill === 'rgb(0, 0, 0)' })()`))
   check("No console errors", b.errors.length === 0, b.errors.slice(0, 3).join(" | "))
 
   if (screenshot) await b.screenshot(screenshot)

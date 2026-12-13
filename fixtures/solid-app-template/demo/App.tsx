@@ -19,6 +19,39 @@ import {
 } from "~/components/ui/card"
 import { Checkbox, CheckboxLabel } from "~/components/ui/checkbox"
 import {
+  ColorPicker,
+  ColorPickerContent,
+  ColorPickerControl,
+  ColorPickerLabel,
+  ColorPickerSwatch,
+  ColorPickerSwatchGroup,
+  parseColor,
+} from "~/components/ui/color-picker"
+import {
+  DatePicker,
+  DatePickerContent,
+  DatePickerControl,
+  DatePickerLabel,
+  parseDate,
+} from "~/components/ui/date-picker"
+import {
+  FloatingPanel,
+  FloatingPanelBody,
+  FloatingPanelContent,
+  FloatingPanelHeader,
+  FloatingPanelTitle,
+  FloatingPanelTrigger,
+} from "~/components/ui/floating-panel"
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  useFilter,
+  useListCollection,
+} from "~/components/ui/combobox"
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -29,8 +62,17 @@ import {
 } from "~/components/ui/dialog"
 import { Input } from "~/components/ui/input"
 import { Label } from "~/components/ui/label"
+import {
+  Pagination,
+  PaginationItems,
+  PaginationNext,
+  PaginationPrevious,
+} from "~/components/ui/pagination"
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover"
 import { Progress } from "~/components/ui/progress"
+import { QrCode, QrCodeOverlay } from "~/components/ui/qr-code"
+import { RadioGroup, RadioGroupItem, RadioGroupLabel } from "~/components/ui/radio-group"
+import { ScrollArea, ScrollBar } from "~/components/ui/scroll-area"
 import {
   createListCollection,
   Select,
@@ -42,9 +84,11 @@ import {
   SelectValue,
 } from "~/components/ui/select"
 import { Separator } from "~/components/ui/separator"
+import { Slider, SliderLabel, SliderValue } from "~/components/ui/slider"
 import { Switch, SwitchLabel } from "~/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs"
 import { Textarea } from "~/components/ui/textarea"
+import { Toaster, toaster } from "~/components/ui/toast"
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip"
 
 const fruits = createListCollection({
@@ -57,6 +101,11 @@ const fruits = createListCollection({
 
 export default function App() {
   const [progress, setProgress] = createSignal(40)
+  const filters = useFilter({ sensitivity: "base" })
+  const frameworks = useListCollection({
+    initialItems: ["Solid", "React", "Svelte", "Vue"].map((label) => ({ label, value: label.toLowerCase() })),
+    filter: (text, query) => filters.contains(text, query),
+  })
 
   return (
     <main class="mx-auto flex max-w-3xl flex-col gap-8 p-8">
@@ -96,6 +145,18 @@ export default function App() {
               </SelectGroup>
             </SelectContent>
           </Select>
+          <Combobox
+            collection={frameworks.collection()}
+            onInputValueChange={(e) => frameworks.filter(e.reason === "input-change" ? e.inputValue : "")}
+          >
+            <ComboboxInput class="w-48" placeholder="Pick a framework" />
+            <ComboboxContent>
+              <ComboboxEmpty>No framework found.</ComboboxEmpty>
+              <For each={frameworks.collection().items}>
+                {(item) => <ComboboxItem item={item}>{item.label}</ComboboxItem>}
+              </For>
+            </ComboboxContent>
+          </Combobox>
           <Checkbox defaultChecked>
             <CheckboxLabel>Accept terms</CheckboxLabel>
           </Checkbox>
@@ -168,7 +229,85 @@ export default function App() {
           </TooltipTrigger>
           <TooltipContent>Add to library</TooltipContent>
         </Tooltip>
+
+        <Button
+          variant="outline"
+          onClick={() => toaster.create({ title: "Saved", description: "Your changes are saved." })}
+        >
+          Show toast
+        </Button>
+
+        <FloatingPanel>
+          <FloatingPanelTrigger asChild={(props) => <Button variant="outline" {...props()} />}>
+            Open panel
+          </FloatingPanelTrigger>
+          <FloatingPanelContent>
+            <FloatingPanelHeader>
+              <FloatingPanelTitle>Notes</FloatingPanelTitle>
+            </FloatingPanelHeader>
+            <FloatingPanelBody>Drag me by the header, resize me from any edge.</FloatingPanelBody>
+          </FloatingPanelContent>
+        </FloatingPanel>
       </div>
+      <Pagination count={100} pageSize={10}>
+        <PaginationPrevious />
+        <PaginationItems />
+        <PaginationNext />
+      </Pagination>
+      <ScrollArea data-demo="rows" class="h-40 w-48 rounded-md border">
+        <div class="p-4">
+          <For each={Array.from({ length: 30 })}>{(_, i) => <div>Row {i() + 1}</div>}</For>
+        </div>
+      </ScrollArea>
+      <ScrollArea data-demo="wide" class="h-40 w-48 rounded-md border">
+        <div class="h-80 w-96 p-4">Wide and tall content.</div>
+        <ScrollBar orientation="horizontal" />
+      </ScrollArea>
+      <ScrollArea data-demo="short" class="h-40 w-48 rounded-md border">
+        <div class="p-4">Nothing to scroll.</div>
+      </ScrollArea>
+      <Slider data-demo="volume" name="volume" defaultValue={[50]} class="w-60">
+        <div class="flex justify-between">
+          <SliderLabel>Volume</SliderLabel>
+          <SliderValue />
+        </div>
+      </Slider>
+      <Slider data-demo="price" defaultValue={[20, 80]} getAriaLabel={(d) => ["Minimum price", "Maximum price"][d.index]!} class="w-60" />
+      <Slider data-demo="eq" orientation="vertical" defaultValue={[30]} getAriaLabel={() => "Bass"} class="h-32" />
+      <DatePicker data-demo="due" defaultValue={[parseDate("2026-03-15")]}>
+        <DatePickerLabel>Due date</DatePickerLabel>
+        <DatePickerControl />
+        <DatePickerContent />
+      </DatePicker>
+      <DatePicker data-demo="trip" selectionMode="range" defaultFocusedValue={parseDate("2026-07-01")}>
+        <DatePickerLabel>Trip</DatePickerLabel>
+        <DatePickerControl />
+        <DatePickerContent />
+      </DatePicker>
+      <ColorPicker name="accent" defaultValue={parseColor("#3b82f6")}>
+        <ColorPickerLabel>Accent color</ColorPickerLabel>
+        <ColorPickerControl />
+        <ColorPickerContent>
+          <ColorPickerSwatchGroup>
+            <For each={["#ef4444", "#22c55e", "#3b82f6"]}>
+              {(color) => <ColorPickerSwatch value={color} />}
+            </For>
+          </ColorPickerSwatchGroup>
+        </ColorPickerContent>
+      </ColorPicker>
+      <RadioGroup defaultValue="all">
+        <RadioGroupLabel>Notify me about</RadioGroupLabel>
+        <RadioGroupItem value="all">All new messages</RadioGroupItem>
+        <RadioGroupItem value="mentions">Direct messages and mentions</RadioGroupItem>
+        <RadioGroupItem value="none">Nothing</RadioGroupItem>
+      </RadioGroup>
+      <div class="flex gap-4">
+        <QrCode data-demo="site" value="https://example.com" class="size-32" />
+        <QrCode data-demo="other" value="https://example.org" encoding={{ ecc: "H" }} class="size-32">
+          <QrCodeOverlay class="size-6 rounded-sm bg-white" />
+        </QrCode>
+      </div>
+      <Toaster />
     </main>
   )
 }
