@@ -1,0 +1,16 @@
+{
+  "$schema": "https://sylamany.github.io/solark/schema/registry-item.json",
+  "name": "date-picker-demo",
+  "type": "registry:example",
+  "description": "An example of date-picker.",
+  "registryDependencies": [
+    "date-picker"
+  ],
+  "files": [
+    {
+      "path": "registry/default/examples/date-picker-demo.tsx",
+      "type": "registry:example",
+      "content": "import {\n  DatePicker,\n  DatePickerContent,\n  DatePickerControl,\n  DatePickerLabel,\n} from \"@/registry/default/ui/date-picker\"\n\nexport default function DatePickerDemo() {\n  return (\n    <div class=\"flex flex-col gap-6\">\n      <DatePicker>\n        <DatePickerLabel>Date of birth</DatePickerLabel>\n        <DatePickerControl />\n        <DatePickerContent />\n      </DatePicker>\n      <DatePicker selectionMode=\"range\">\n        <DatePickerLabel>Trip</DatePickerLabel>\n        <DatePickerControl />\n        <DatePickerContent />\n      </DatePicker>\n    </div>\n  )\n}\n"
+    }
+  ]
+}

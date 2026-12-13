@@ -28,6 +28,13 @@ import {
   parseColor,
 } from "~/components/ui/color-picker"
 import {
+  DatePicker,
+  DatePickerContent,
+  DatePickerControl,
+  DatePickerLabel,
+  parseDate,
+} from "~/components/ui/date-picker"
+import {
   Combobox,
   ComboboxContent,
   ComboboxEmpty,
@@ -238,6 +245,16 @@ export default function App() {
       <ScrollArea data-demo="short" class="h-40 w-48 rounded-md border">
         <div class="p-4">Nothing to scroll.</div>
       </ScrollArea>
+      <DatePicker data-demo="due" defaultValue={[parseDate("2026-03-15")]}>
+        <DatePickerLabel>Due date</DatePickerLabel>
+        <DatePickerControl />
+        <DatePickerContent />
+      </DatePicker>
+      <DatePicker data-demo="trip" selectionMode="range" defaultFocusedValue={parseDate("2026-07-01")}>
+        <DatePickerLabel>Trip</DatePickerLabel>
+        <DatePickerControl />
+        <DatePickerContent />
+      </DatePicker>
       <ColorPicker name="accent" defaultValue={parseColor("#3b82f6")}>
         <ColorPickerLabel>Accent color</ColorPickerLabel>
         <ColorPickerControl />
