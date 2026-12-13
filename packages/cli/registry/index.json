@@ -688,6 +688,24 @@
     ]
   },
   {
+    "name": "slider",
+    "type": "registry:ui",
+    "title": "Slider",
+    "description": "A handle you drag along a track to pick a value or a range.",
+    "dependencies": [
+      "@ark-ui/solid"
+    ],
+    "registryDependencies": [
+      "utils"
+    ],
+    "files": [
+      {
+        "path": "registry/default/ui/slider.tsx",
+        "type": "registry:ui"
+      }
+    ]
+  },
+  {
     "name": "switch",
     "type": "registry:ui",
     "title": "Switch",
@@ -1066,6 +1084,20 @@
     "files": [
       {
         "path": "registry/default/examples/separator-demo.tsx",
+        "type": "registry:example"
+      }
+    ]
+  },
+  {
+    "name": "slider-demo",
+    "type": "registry:example",
+    "description": "An example of slider.",
+    "registryDependencies": [
+      "slider"
+    ],
+    "files": [
+      {
+        "path": "registry/default/examples/slider-demo.tsx",
         "type": "registry:example"
       }
     ]

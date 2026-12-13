@@ -100,7 +100,7 @@ async function bidi(port: number) {
   await send("session.new", { capabilities: {} })
   await send("session.subscribe", { events: ["log.entryAdded"] })
   const context = (await send("browsingContext.getTree")).result.contexts[0].context
-  /** Press a key for real (WebDriver key codes: \uE00C Escape, \uE015 ArrowDown). */
+  /** Press a key for real (WebDriver codes: \uE00C Escape, \uE007 Enter, \uE010 End, \uE011 Home, \uE012-\uE015 Left/Up/Right/Down). */
   const key = (value: string) =>
     send("input.performActions", {
       context,
@@ -187,7 +187,7 @@ try {
 
   // Rendering and styles
   check("all buttons rendered", (await js(`document.querySelectorAll('[data-slot=button]').length`)) >= 9)
-  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "color-picker", "combobox", "date-picker", "dialog-trigger", "floating-panel-trigger", "input", "label", "pagination", "popover-trigger", "progress", "qr-code", "radio-group", "scroll-area", "select-trigger", "separator", "switch", "tabs", "textarea", "tooltip-trigger"]
+  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "color-picker", "combobox", "date-picker", "dialog-trigger", "floating-panel-trigger", "input", "label", "pagination", "popover-trigger", "progress", "qr-code", "radio-group", "scroll-area", "select-trigger", "separator", "slider", "switch", "tabs", "textarea", "tooltip-trigger"]
   const missing = await js(`JSON.stringify(${JSON.stringify(slots)}.filter((s) => !document.querySelector('[data-slot=' + s + ']')))`)
   check("every component rendered", missing === "[]", missing)
   const bg = await js(`getComputedStyle(document.documentElement).getPropertyValue('--background').trim()`)
@@ -365,6 +365,46 @@ try {
   await sleep(300)
   check("ScrollArea scrolls sideways", (await thumbX()) > 0, await thumbX())
   check("ScrollArea scrollbars don't overlap", await js(`${scrollbar("wide", "vertical")}.getBoundingClientRect().bottom <= ${scrollbar("wide", "horizontal")}.getBoundingClientRect().top + 0.5 && ${scrollbar("wide", "horizontal")}.getBoundingClientRect().height === 10`))
+  const thumbs = (demo: string) => `[...document.querySelectorAll('[data-demo=${demo}] [data-slot=slider-thumb]')]`
+  const values = (demo: string) => js(`JSON.stringify(${thumbs(demo)}.map((t) => Number(t.getAttribute('aria-valuenow'))))`)
+  const box = async (selector: string) => JSON.parse(await js(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return JSON.stringify({ x: r.x, y: r.y, w: r.width, h: r.height }) })()`))
+  // Focus the way a user does: headless Firefox fires no focus event for a bare .focus().
+  const focusThumb = (demo: string) => js(`(() => { const t = ${thumbs(demo)}[0]; t.focus(); t.dispatchEvent(new FocusEvent('focusin', { bubbles: true })) })()`)
+  // Pointer input only lands inside the viewport, so bring the sliders into it before measuring.
+  await js(`document.querySelector('[data-demo=price]').scrollIntoView({ block: "center" })`)
+  await sleep(200)
+  check("Slider shows its default", (await values("volume")) === "[50]", await values("volume"))
+  const range = await box("[data-demo=volume] [data-slot=slider-range]"), track = await box("[data-demo=volume] [data-slot=slider-track]")
+  check("Slider fills up to its value", Math.abs(range.w / track.w - 0.5) < 0.02, `${range.w}/${track.w}`)
+  check("Slider thumb is named by its label", await js(`(() => { const t = ${thumbs("volume")}[0]; return t.getAttribute('role') === 'slider' && document.getElementById(t.getAttribute('aria-labelledby'))?.textContent === 'Volume' })()`))
+  await focusThumb("volume")
+  await b.key("\uE014")
+  await sleep(100)
+  check("Slider steps with the arrow keys", (await values("volume")) === "[51]", await values("volume"))
+  check("Slider shows its value", (await js(`document.querySelector('[data-demo=volume] [data-slot=slider-value]').textContent.trim()`)) === "51")
+  await b.key("\uE010")
+  await sleep(100)
+  check("Slider goes to the end with End", (await values("volume")) === "[100]", await values("volume"))
+  await b.key("\uE011")
+  await sleep(100)
+  check("Slider goes to the start with Home", (await values("volume")) === "[0]", await values("volume"))
+  // Ark keeps the 16px thumb inside the track, so values run from 8px in to 8px short of the end.
+  await b.drag(track.x + 8 + (track.w - 16) * 0.75, track.y + track.h / 2, 0, 0)
+  await sleep(150)
+  check("Slider jumps to a click on the track", (await values("volume")) === "[75]", await values("volume"))
+  const thumb = await box("[data-demo=volume] [data-slot=slider-thumb]")
+  await b.drag(thumb.x + thumb.w / 2, thumb.y + thumb.h / 2, -(track.w - 16) * 0.25, 0)
+  await sleep(150)
+  check("Slider follows a dragged thumb", (await values("volume")) === "[50]", await values("volume"))
+  check("Slider fills a form field", (await js(`document.querySelector('input[name=volume]')?.value`)) === "50")
+  check("Slider range has a thumb per value", (await values("price")) === "[20,80]", await values("price"))
+  check("Slider range names each thumb", await js(`${thumbs("price")}.map((t) => t.getAttribute('aria-label')).join() === 'Minimum price,Maximum price'`))
+  const eq = await box("[data-demo=eq] [data-slot=slider-control]")
+  check("Slider stands up when vertical", eq.h > eq.w * 4, JSON.stringify(eq))
+  await focusThumb("eq")
+  await b.key("\uE013")
+  await sleep(100)
+  check("Slider vertical goes up with ArrowUp", (await values("eq")) === "[31]", await values("eq"))
   const dateInputs = (demo: string) => js(`JSON.stringify([...document.querySelectorAll('[data-demo=${demo}] [data-slot=date-picker-input]')].map((i) => i.value))`)
   const openCalendar = `document.querySelector('[data-slot=date-picker-content][data-state=open]')`
   const heading = () => js(`${openCalendar}?.querySelector('[data-slot=date-picker-view-trigger]')?.textContent.trim()`)

@@ -49,6 +49,7 @@ const ARK_PARTS: Record<string, string> = {
   "radio-group": "radio-group",
   "scroll-area": "scroll-area",
   select: "select",
+  slider: "slider",
   switch: "switch",
   tabs: "tabs",
   toast: "toast",

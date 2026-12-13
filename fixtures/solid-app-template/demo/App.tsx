@@ -84,6 +84,7 @@ import {
   SelectValue,
 } from "~/components/ui/select"
 import { Separator } from "~/components/ui/separator"
+import { Slider, SliderLabel, SliderValue } from "~/components/ui/slider"
 import { Switch, SwitchLabel } from "~/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs"
 import { Textarea } from "~/components/ui/textarea"
@@ -265,6 +266,14 @@ export default function App() {
       <ScrollArea data-demo="short" class="h-40 w-48 rounded-md border">
         <div class="p-4">Nothing to scroll.</div>
       </ScrollArea>
+      <Slider data-demo="volume" name="volume" defaultValue={[50]} class="w-60">
+        <div class="flex justify-between">
+          <SliderLabel>Volume</SliderLabel>
+          <SliderValue />
+        </div>
+      </Slider>
+      <Slider data-demo="price" defaultValue={[20, 80]} aria-label={["Minimum price", "Maximum price"]} class="w-60" />
+      <Slider data-demo="eq" orientation="vertical" defaultValue={[30]} aria-label={["Bass"]} class="h-32" />
       <DatePicker data-demo="due" defaultValue={[parseDate("2026-03-15")]}>
         <DatePickerLabel>Due date</DatePickerLabel>
         <DatePickerControl />
