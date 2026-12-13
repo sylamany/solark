@@ -411,6 +411,25 @@
       ]
     },
     {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "Color Picker",
+      "description": "A control for picking a color, with a hex field and a popup picker.",
+      "dependencies": [
+        "@ark-ui/solid",
+        "lucide-solid"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/color-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",
@@ -798,6 +817,20 @@
       "files": [
         {
           "path": "registry/default/examples/checkbox-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "color-picker-demo",
+      "type": "registry:example",
+      "description": "An example of color-picker.",
+      "registryDependencies": [
+        "color-picker"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/color-picker-demo.tsx",
           "type": "registry:example"
         }
       ]

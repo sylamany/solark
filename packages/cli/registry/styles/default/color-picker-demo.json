@@ -1,0 +1,16 @@
+{
+  "$schema": "https://sylamany.github.io/solark/schema/registry-item.json",
+  "name": "color-picker-demo",
+  "type": "registry:example",
+  "description": "An example of color-picker.",
+  "registryDependencies": [
+    "color-picker"
+  ],
+  "files": [
+    {
+      "path": "registry/default/examples/color-picker-demo.tsx",
+      "type": "registry:example",
+      "content": "import { For } from \"solid-js\"\n\nimport {\n  ColorPicker,\n  ColorPickerContent,\n  ColorPickerControl,\n  ColorPickerLabel,\n  ColorPickerSwatch,\n  ColorPickerSwatchGroup,\n  parseColor,\n} from \"@/registry/default/ui/color-picker\"\n\nconst presets = [\"#ef4444\", \"#f97316\", \"#eab308\", \"#22c55e\", \"#3b82f6\", \"#8b5cf6\", \"#ec4899\"]\n\nexport default function ColorPickerDemo() {\n  return (\n    <ColorPicker defaultValue={parseColor(\"#3b82f6\")}>\n      <ColorPickerLabel>Brand color</ColorPickerLabel>\n      <ColorPickerControl />\n      <ColorPickerContent>\n        <ColorPickerSwatchGroup>\n          <For each={presets}>{(color) => <ColorPickerSwatch value={color} />}</For>\n        </ColorPickerSwatchGroup>\n      </ColorPickerContent>\n    </ColorPicker>\n  )\n}\n"
+    }
+  ]
+}
