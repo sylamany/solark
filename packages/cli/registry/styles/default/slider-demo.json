@@ -1,0 +1,16 @@
+{
+  "$schema": "https://sylamany.github.io/solark/schema/registry-item.json",
+  "name": "slider-demo",
+  "type": "registry:example",
+  "description": "An example of slider.",
+  "registryDependencies": [
+    "slider"
+  ],
+  "files": [
+    {
+      "path": "registry/default/examples/slider-demo.tsx",
+      "type": "registry:example",
+      "content": "import { Slider, SliderLabel, SliderValue } from \"@/registry/default/ui/slider\"\n\nexport default function SliderDemo() {\n  return (\n    <div class=\"flex w-72 flex-col gap-8\">\n      <Slider defaultValue={[50]}>\n        <div class=\"flex justify-between\">\n          <SliderLabel>Volume</SliderLabel>\n          <SliderValue />\n        </div>\n      </Slider>\n      <Slider defaultValue={[200, 800]} min={0} max={1000} step={10}>\n        <div class=\"flex justify-between\">\n          <SliderLabel>Price</SliderLabel>\n          <SliderValue />\n        </div>\n      </Slider>\n    </div>\n  )\n}\n"
+    }
+  ]
+}
