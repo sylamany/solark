@@ -41,6 +41,7 @@ const ARK_PARTS: Record<string, string> = {
   combobox: "combobox",
   "date-picker": "date-picker",
   dialog: "dialog",
+  "floating-panel": "floating-panel",
   pagination: "pagination",
   popover: "popover",
   progress: "progress-linear",

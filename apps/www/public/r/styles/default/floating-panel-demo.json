@@ -1,0 +1,16 @@
+{
+  "$schema": "https://sylamany.github.io/solark/schema/registry-item.json",
+  "name": "floating-panel-demo",
+  "type": "registry:example",
+  "description": "An example of floating-panel.",
+  "registryDependencies": [
+    "floating-panel"
+  ],
+  "files": [
+    {
+      "path": "registry/default/examples/floating-panel-demo.tsx",
+      "type": "registry:example",
+      "content": "import { Button } from \"@/registry/default/ui/button\"\nimport {\n  FloatingPanel,\n  FloatingPanelBody,\n  FloatingPanelContent,\n  FloatingPanelHeader,\n  FloatingPanelTitle,\n  FloatingPanelTrigger,\n} from \"@/registry/default/ui/floating-panel\"\n\nexport default function FloatingPanelDemo() {\n  return (\n    <FloatingPanel defaultSize={{ width: 320, height: 220 }}>\n      <FloatingPanelTrigger asChild={(props) => <Button variant=\"outline\" {...props()} />}>\n        Open notes\n      </FloatingPanelTrigger>\n      <FloatingPanelContent>\n        <FloatingPanelHeader>\n          <FloatingPanelTitle>Notes</FloatingPanelTitle>\n        </FloatingPanelHeader>\n        <FloatingPanelBody>\n          Drag the header to move this panel, pull an edge or corner to resize it, and use the\n          buttons to minimize or maximize it. The page underneath stays usable.\n        </FloatingPanelBody>\n      </FloatingPanelContent>\n    </FloatingPanel>\n  )\n}\n"
+    }
+  ]
+}

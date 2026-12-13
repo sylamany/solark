@@ -35,6 +35,14 @@ import {
   parseDate,
 } from "~/components/ui/date-picker"
 import {
+  FloatingPanel,
+  FloatingPanelBody,
+  FloatingPanelContent,
+  FloatingPanelHeader,
+  FloatingPanelTitle,
+  FloatingPanelTrigger,
+} from "~/components/ui/floating-panel"
+import {
   Combobox,
   ComboboxContent,
   ComboboxEmpty,
@@ -227,6 +235,18 @@ export default function App() {
         >
           Show toast
         </Button>
+
+        <FloatingPanel>
+          <FloatingPanelTrigger asChild={(props) => <Button variant="outline" {...props()} />}>
+            Open panel
+          </FloatingPanelTrigger>
+          <FloatingPanelContent>
+            <FloatingPanelHeader>
+              <FloatingPanelTitle>Notes</FloatingPanelTitle>
+            </FloatingPanelHeader>
+            <FloatingPanelBody>Drag me by the header, resize me from any edge.</FloatingPanelBody>
+          </FloatingPanelContent>
+        </FloatingPanel>
       </div>
       <Pagination count={100} pageSize={10}>
         <PaginationPrevious />
