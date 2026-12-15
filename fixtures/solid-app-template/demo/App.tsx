@@ -93,6 +93,19 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "~/components/ui/sheet"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from "~/components/ui/sidebar"
 import { Slider, SliderLabel, SliderValue } from "~/components/ui/slider"
 import { Switch, SwitchLabel } from "~/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs"
@@ -108,7 +121,40 @@ const fruits = createListCollection({
   ],
 })
 
+/** The sidebar takes over the window, so it gets a page of its own: /?sidebar. */
+function SidebarPage() {
+  return (
+    <SidebarProvider>
+      <Sidebar collapsible="icon">
+        <SidebarHeader>Acme</SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Application</SidebarGroupLabel>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton isActive tooltip="Home">
+                  <span>Home</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Inbox">
+                  <span>Inbox</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+      <SidebarInset>
+        <SidebarTrigger />
+        <p>Page content</p>
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
+
 export default function App() {
+  if (new URLSearchParams(location.search).has("sidebar")) return <SidebarPage />
   const [progress, setProgress] = createSignal(40)
   const filters = useFilter({ sensitivity: "base" })
   const frameworks = useListCollection({

@@ -48,6 +48,7 @@ export const ui_items: RegistryItem[] = [
   ui("select", "A list of options to pick from, opened by a button.", [ARK, ICONS]),
   ui("separator", "A line that separates content.", [ARK]),
   ui("sheet", "A panel that slides in from an edge of the screen.", [ARK, ICONS]),
+  ui("sidebar", "A side panel for app navigation that collapses to icons or hides.", [ARK, ICONS, CVA], ["button", "sheet", "tooltip"]),
   ui("slider", "A handle you drag along a track to pick a value or a range.", [ARK]),
   ui("switch", "A control that turns an option on or off.", [ARK]),
   ui("tabs", "Layered sections of content shown one at a time.", [ARK]),
