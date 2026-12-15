@@ -16,6 +16,20 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           fetch-depth: 0  # Shallow clones should be disabled for a better relevancy of analysis
+      # Remove this step once the scan works
+      - name: Check SonarQube access
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        run: |
+          URL="${SONAR_HOST_URL%/}"
+          echo "--- 1. Without token"
+          curl -sS -i --max-time 20 "$URL/api/server/version" | head -n 30
+          echo
+          echo "--- 2. With token"
+          curl -sS -i --max-time 20 -H "Authorization: Bearer $SONAR_TOKEN" \
+            "$URL/api/authentication/validate" | head -n 30
+
       - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
