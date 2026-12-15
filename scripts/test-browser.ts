@@ -187,7 +187,7 @@ try {
 
   // Rendering and styles
   check("all buttons rendered", (await js(`document.querySelectorAll('[data-slot=button]').length`)) >= 9)
-  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "color-picker", "combobox", "date-picker", "dialog-trigger", "floating-panel-trigger", "input", "label", "pagination", "popover-trigger", "progress", "qr-code", "radio-group", "scroll-area", "select-trigger", "separator", "slider", "switch", "tabs", "textarea", "tooltip-trigger"]
+  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "color-picker", "combobox", "date-picker", "dialog-trigger", "floating-panel-trigger", "input", "label", "pagination", "popover-trigger", "progress", "qr-code", "radio-group", "scroll-area", "select-trigger", "separator", "sheet-trigger", "slider", "switch", "tabs", "textarea", "tooltip-trigger"]
   const missing = await js(`JSON.stringify(${JSON.stringify(slots)}.filter((s) => !document.querySelector('[data-slot=' + s + ']')))`)
   check("every component rendered", missing === "[]", missing)
   const bg = await js(`getComputedStyle(document.documentElement).getPropertyValue('--background').trim()`)
@@ -202,6 +202,24 @@ try {
   await b.escape()
   await sleep(400)
   check("Dialog closes on Escape", await js(`!document.querySelector('[role=dialog][data-state=open]')`))
+  const openSheet = `document.querySelector('[data-slot=sheet-content][data-state=open]')`
+  const sheetBox = () => js(`(() => { const r = ${openSheet}.getBoundingClientRect(); return JSON.stringify({ left: r.left, right: r.right, top: r.top, bottom: r.bottom, w: innerWidth, h: innerHeight }) })()`)
+  await click("button", "Open sheet")
+  await sleep(700)
+  check("Sheet opens as a dialog named by its title", await js(`(() => { const c = ${openSheet}; return c?.getAttribute('role') === 'dialog' && document.getElementById(c.getAttribute('aria-labelledby'))?.textContent === 'Settings' })()`))
+  const right = JSON.parse(await sheetBox())
+  check("Sheet sits on the right edge", Math.abs(right.right - right.w) < 1 && right.top === 0 && Math.abs(right.bottom - right.h) < 1, JSON.stringify(right))
+  check("Sheet has its close button", await js(`!!${openSheet}.querySelector('[data-slot=sheet-close] .sr-only')`))
+  await click("button", "Done")
+  await sleep(500)
+  check("Sheet closes with SheetClose", await js(`!${openSheet}`))
+  await click("button", "Open left sheet")
+  await sleep(700)
+  const left = JSON.parse(await sheetBox())
+  check("Sheet side=left sits on the left edge", left.left === 0 && left.right < left.w, JSON.stringify(left))
+  await b.escape()
+  await sleep(500)
+  check("Sheet closes on Escape", await js(`!${openSheet}`))
 
   // Popups must stack above a sticky z-40 header (Ark v6 stopped setting z-index itself)
   await js(`(() => { const d = document.createElement('div'); d.id = 'z40'; d.style.cssText = 'position:fixed;inset:0;z-index:40'; document.body.appendChild(d) })()`)

@@ -84,6 +84,15 @@ import {
   SelectValue,
 } from "~/components/ui/select"
 import { Separator } from "~/components/ui/separator"
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "~/components/ui/sheet"
 import { Slider, SliderLabel, SliderValue } from "~/components/ui/slider"
 import { Switch, SwitchLabel } from "~/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs"
@@ -215,6 +224,30 @@ export default function App() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        <Sheet>
+          <SheetTrigger asChild={(props) => <Button variant="outline" {...props()} />}>
+            Open sheet
+          </SheetTrigger>
+          <SheetContent>
+            <SheetHeader>
+              <SheetTitle>Settings</SheetTitle>
+              <SheetDescription>Change your settings here.</SheetDescription>
+            </SheetHeader>
+            <SheetClose asChild={(props) => <Button variant="outline" {...props()} />}>
+              Done
+            </SheetClose>
+          </SheetContent>
+        </Sheet>
+
+        <Sheet>
+          <SheetTrigger asChild={(props) => <Button variant="outline" {...props()} />}>
+            Open left sheet
+          </SheetTrigger>
+          <SheetContent side="left">
+            <SheetTitle>Menu</SheetTitle>
+          </SheetContent>
+        </Sheet>
 
         <Popover>
           <PopoverTrigger asChild={(props) => <Button variant="outline" {...props()} />}>
