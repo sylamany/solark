@@ -706,6 +706,29 @@
       ]
     },
     {
+      "name": "sidebar",
+      "type": "registry:ui",
+      "title": "Sidebar",
+      "description": "A side panel for app navigation that collapses to icons or hides.",
+      "dependencies": [
+        "@ark-ui/solid",
+        "lucide-solid",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "utils",
+        "button",
+        "sheet",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/sidebar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "slider",
       "type": "registry:ui",
       "title": "Slider",
@@ -1116,6 +1139,20 @@
       "files": [
         {
           "path": "registry/default/examples/sheet-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "sidebar-demo",
+      "type": "registry:example",
+      "description": "An example of sidebar.",
+      "registryDependencies": [
+        "sidebar"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/sidebar-demo.tsx",
           "type": "registry:example"
         }
       ]
