@@ -1,10 +1,12 @@
 # solark
 
+somechange
+
 Copy-in UI components for **SolidJS**, built on **Ark UI**, styled with **Tailwind CSS v4**,
 and managed with **bun**. It works like shadcn/ui: a CLI copies each component's source into
 your project, so you own it. A docs site (like shadcn's) shows every component live.
 
-**Docs and live examples:** https://sylamany.github.io/solark (the registry is served at `/r`).
+**Docs and live examples:** <https://sylamany.github.io/solark> (the registry is served at `/r`).
 
 ## Use it
 
