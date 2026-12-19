@@ -68,6 +68,18 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "~/components/ui/pagination"
+import {
+  Menu,
+  MenuCheckboxItem,
+  MenuContent,
+  MenuItem,
+  MenuLabel,
+  MenuSeparator,
+  MenuShortcut,
+  MenuSub,
+  MenuSubTrigger,
+  MenuTrigger,
+} from "~/components/ui/menu"
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover"
 import { Progress } from "~/components/ui/progress"
 import { QrCode, QrCodeOverlay } from "~/components/ui/qr-code"
@@ -156,6 +168,8 @@ function SidebarPage() {
 export default function App() {
   if (new URLSearchParams(location.search).has("sidebar")) return <SidebarPage />
   const [progress, setProgress] = createSignal(40)
+  const [picked, setPicked] = createSignal("")
+  const [statusBar, setStatusBar] = createSignal(true)
   const filters = useFilter({ sensitivity: "base" })
   const frameworks = useListCollection({
     initialItems: ["Solid", "React", "Svelte", "Vue"].map((label) => ({ label, value: label.toLowerCase() })),
@@ -294,6 +308,33 @@ export default function App() {
             <SheetTitle>Menu</SheetTitle>
           </SheetContent>
         </Sheet>
+
+        <Menu onSelect={(d) => setPicked(d.value)}>
+          <MenuTrigger asChild={(props) => <Button variant="outline" {...props()} />}>
+            Open menu
+          </MenuTrigger>
+          <MenuContent>
+            <MenuLabel>My account</MenuLabel>
+            <MenuItem value="profile">
+              Profile
+              <MenuShortcut>⇧⌘P</MenuShortcut>
+            </MenuItem>
+            <MenuCheckboxItem value="status-bar" checked={statusBar()} onCheckedChange={setStatusBar}>
+              Status bar
+            </MenuCheckboxItem>
+            <MenuSub>
+              <MenuSubTrigger>More</MenuSubTrigger>
+              <MenuContent>
+                <MenuItem value="export">Export</MenuItem>
+              </MenuContent>
+            </MenuSub>
+            <MenuSeparator />
+            <MenuItem value="logout" variant="destructive">
+              Log out
+            </MenuItem>
+          </MenuContent>
+        </Menu>
+        <span data-testid="menu-picked">{picked()}</span>
 
         <Popover>
           <PopoverTrigger asChild={(props) => <Button variant="outline" {...props()} />}>

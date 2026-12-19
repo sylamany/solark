@@ -541,6 +541,25 @@
     ]
   },
   {
+    "name": "menu",
+    "type": "registry:ui",
+    "title": "Menu",
+    "description": "A list of actions or options, opened by a button.",
+    "dependencies": [
+      "@ark-ui/solid",
+      "lucide-solid"
+    ],
+    "registryDependencies": [
+      "utils"
+    ],
+    "files": [
+      {
+        "path": "registry/default/ui/menu.tsx",
+        "type": "registry:ui"
+      }
+    ]
+  },
+  {
     "name": "pagination",
     "type": "registry:ui",
     "title": "Pagination",
@@ -1014,6 +1033,20 @@
     "files": [
       {
         "path": "registry/default/examples/label-demo.tsx",
+        "type": "registry:example"
+      }
+    ]
+  },
+  {
+    "name": "menu-demo",
+    "type": "registry:example",
+    "description": "An example of menu.",
+    "registryDependencies": [
+      "menu"
+    ],
+    "files": [
+      {
+        "path": "registry/default/examples/menu-demo.tsx",
         "type": "registry:example"
       }
     ]

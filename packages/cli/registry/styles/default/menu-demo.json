@@ -1,0 +1,16 @@
+{
+  "$schema": "https://sylamany.github.io/solark/schema/registry-item.json",
+  "name": "menu-demo",
+  "type": "registry:example",
+  "description": "An example of menu.",
+  "registryDependencies": [
+    "menu"
+  ],
+  "files": [
+    {
+      "path": "registry/default/examples/menu-demo.tsx",
+      "type": "registry:example",
+      "content": "import { createSignal } from \"solid-js\"\n\nimport { Button } from \"@/registry/default/ui/button\"\nimport {\n  Menu,\n  MenuCheckboxItem,\n  MenuContent,\n  MenuGroup,\n  MenuItem,\n  MenuLabel,\n  MenuRadioGroup,\n  MenuRadioItem,\n  MenuSeparator,\n  MenuShortcut,\n  MenuSub,\n  MenuSubTrigger,\n  MenuTrigger,\n} from \"@/registry/default/ui/menu\"\n\nexport default function MenuDemo() {\n  const [statusBar, setStatusBar] = createSignal(true)\n  const [position, setPosition] = createSignal(\"bottom\")\n  return (\n    <Menu>\n      <MenuTrigger asChild={(props) => <Button variant=\"outline\" {...props()} />}>Open</MenuTrigger>\n      <MenuContent class=\"w-56\">\n        <MenuLabel>My account</MenuLabel>\n        <MenuGroup>\n          <MenuItem value=\"profile\">\n            Profile\n            <MenuShortcut>⇧⌘P</MenuShortcut>\n          </MenuItem>\n          <MenuItem value=\"settings\">\n            Settings\n            <MenuShortcut>⌘S</MenuShortcut>\n          </MenuItem>\n          <MenuSub>\n            <MenuSubTrigger>Invite users</MenuSubTrigger>\n            <MenuContent>\n              <MenuItem value=\"email\">Email</MenuItem>\n              <MenuItem value=\"message\">Message</MenuItem>\n            </MenuContent>\n          </MenuSub>\n        </MenuGroup>\n        <MenuSeparator />\n        <MenuCheckboxItem value=\"status-bar\" checked={statusBar()} onCheckedChange={setStatusBar}>\n          Status bar\n        </MenuCheckboxItem>\n        <MenuSeparator />\n        <MenuLabel>Panel position</MenuLabel>\n        <MenuRadioGroup value={position()} onValueChange={(d) => setPosition(d.value)}>\n          <MenuRadioItem value=\"top\">Top</MenuRadioItem>\n          <MenuRadioItem value=\"bottom\">Bottom</MenuRadioItem>\n          <MenuRadioItem value=\"right\">Right</MenuRadioItem>\n        </MenuRadioGroup>\n        <MenuSeparator />\n        <MenuItem value=\"logout\" variant=\"destructive\">\n          Log out\n          <MenuShortcut>⇧⌘Q</MenuShortcut>\n        </MenuItem>\n      </MenuContent>\n    </Menu>\n  )\n}\n"
+    }
+  ]
+}
