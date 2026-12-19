@@ -560,6 +560,25 @@
     ]
   },
   {
+    "name": "navigation-menu",
+    "type": "registry:ui",
+    "title": "Navigation Menu",
+    "description": "Links for site navigation, with panels of more links that open from the bar.",
+    "dependencies": [
+      "@ark-ui/solid",
+      "lucide-solid"
+    ],
+    "registryDependencies": [
+      "utils"
+    ],
+    "files": [
+      {
+        "path": "registry/default/ui/navigation-menu.tsx",
+        "type": "registry:ui"
+      }
+    ]
+  },
+  {
     "name": "pagination",
     "type": "registry:ui",
     "title": "Pagination",
@@ -1047,6 +1066,20 @@
     "files": [
       {
         "path": "registry/default/examples/menu-demo.tsx",
+        "type": "registry:example"
+      }
+    ]
+  },
+  {
+    "name": "navigation-menu-demo",
+    "type": "registry:example",
+    "description": "An example of navigation-menu.",
+    "registryDependencies": [
+      "navigation-menu"
+    ],
+    "files": [
+      {
+        "path": "registry/default/examples/navigation-menu-demo.tsx",
         "type": "registry:example"
       }
     ]
