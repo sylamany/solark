@@ -1,0 +1,21 @@
+{
+  "$schema": "https://sylamany.github.io/solark/schema/registry-item.json",
+  "name": "signature-pad",
+  "type": "registry:ui",
+  "title": "Signature Pad",
+  "description": "A box to draw a signature in, with a button to clear it.",
+  "dependencies": [
+    "@ark-ui/solid@^6.0.0",
+    "@lucide/solid"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/default/ui/signature-pad.tsx",
+      "type": "registry:ui",
+      "content": "import { SignaturePad as SignaturePadPrimitive } from \"@ark-ui/solid/signature-pad\"\nimport { EraserIcon } from \"@lucide/solid\"\nimport { omit } from \"solid-js\"\n\nimport { cn } from \"@/registry/default/lib/utils\"\n\n/**\n * A box to draw a signature in, with a clear button once something is drawn. Children (a\n * `SignaturePadLabel`) go above the box. Read the strokes with `onDrawEnd`: its `paths` are SVG\n * path strings and `getDataUrl(\"image/png\")` turns them into an image.\n */\nfunction SignaturePad(props: SignaturePadPrimitive.RootProps) {\n  const others = omit(props, \"class\", \"children\")\n  return (\n    <SignaturePadPrimitive.Root\n      data-slot=\"signature-pad\"\n      class={cn(\"flex w-full flex-col gap-2 data-disabled:opacity-50\", props.class)}\n      {...others}\n    >\n      {props.children}\n      <SignaturePadPrimitive.Control\n        data-slot=\"signature-pad-control\"\n        class=\"border-input focus-visible:border-ring focus-visible:ring-ring/50 dark:bg-input/30 h-40 w-full cursor-crosshair rounded-md border bg-transparent shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px] data-disabled:cursor-not-allowed\"\n      >\n        {/* The stroke colour follows the theme unless `drawing.fill` sets one. */}\n        <SignaturePadPrimitive.Segment data-slot=\"signature-pad-segment\" class=\"fill-foreground\" />\n        <SignaturePadPrimitive.Guide\n          data-slot=\"signature-pad-guide\"\n          class=\"border-muted-foreground/40 pointer-events-none absolute inset-x-6 bottom-10 border-b border-dashed\"\n        />\n        <SignaturePadPrimitive.ClearTrigger\n          data-slot=\"signature-pad-clear\"\n          class=\"text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring/50 absolute top-2 right-2 inline-flex size-7 items-center justify-center rounded-md outline-none focus-visible:ring-[3px] [&_svg]:size-4\"\n        >\n          <EraserIcon />\n        </SignaturePadPrimitive.ClearTrigger>\n      </SignaturePadPrimitive.Control>\n    </SignaturePadPrimitive.Root>\n  )\n}\n\n/** Names the pad for screen readers; clicking it focuses the pad. */\nfunction SignaturePadLabel(props: SignaturePadPrimitive.LabelProps) {\n  const others = omit(props, \"class\")\n  return (\n    <SignaturePadPrimitive.Label\n      data-slot=\"signature-pad-label\"\n      class={cn(\"text-sm leading-none font-medium select-none data-disabled:opacity-50\", props.class)}\n      {...others}\n    />\n  )\n}\n\nexport { SignaturePad, SignaturePadLabel }\n"
+    }
+  ]
+}

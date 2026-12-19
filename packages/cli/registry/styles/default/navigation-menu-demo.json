@@ -1,0 +1,16 @@
+{
+  "$schema": "https://sylamany.github.io/solark/schema/registry-item.json",
+  "name": "navigation-menu-demo",
+  "type": "registry:example",
+  "description": "An example of navigation-menu.",
+  "registryDependencies": [
+    "navigation-menu"
+  ],
+  "files": [
+    {
+      "path": "registry/default/examples/navigation-menu-demo.tsx",
+      "type": "registry:example",
+      "content": "import { For } from \"solid-js\"\n\nimport {\n  NavigationMenu,\n  NavigationMenuContent,\n  NavigationMenuItem,\n  NavigationMenuLink,\n  NavigationMenuList,\n  NavigationMenuTrigger,\n  navigationMenuTriggerStyle,\n} from \"@/registry/default/ui/navigation-menu\"\n\nconst components = [\n  { title: \"Dialog\", href: \"#/docs/components/dialog\", description: \"A window over the page that asks for attention.\" },\n  { title: \"Menu\", href: \"#/docs/components/menu\", description: \"A list of actions or options, opened by a button.\" },\n  { title: \"Popover\", href: \"#/docs/components/popover\", description: \"Rich content in a floating panel, opened by a button.\" },\n  { title: \"Tabs\", href: \"#/docs/components/tabs\", description: \"Layered sections of content shown one at a time.\" },\n]\n\nexport default function NavigationMenuDemo() {\n  return (\n    <NavigationMenu>\n      <NavigationMenuList>\n        <NavigationMenuItem value=\"getting-started\">\n          <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>\n          <NavigationMenuContent>\n            <ul class=\"grid w-[300px] gap-2\">\n              <li>\n                <NavigationMenuLink href=\"#/docs\">\n                  <div class=\"font-medium\">Introduction</div>\n                  <p class=\"text-muted-foreground line-clamp-2\">Components built on Ark UI and Tailwind CSS.</p>\n                </NavigationMenuLink>\n              </li>\n              <li>\n                <NavigationMenuLink href=\"#/docs/installation\">\n                  <div class=\"font-medium\">Installation</div>\n                  <p class=\"text-muted-foreground line-clamp-2\">Set up your project and add components.</p>\n                </NavigationMenuLink>\n              </li>\n            </ul>\n          </NavigationMenuContent>\n        </NavigationMenuItem>\n        <NavigationMenuItem value=\"components\">\n          <NavigationMenuTrigger>Components</NavigationMenuTrigger>\n          <NavigationMenuContent>\n            <ul class=\"grid w-[400px] gap-2 md:w-[500px] md:grid-cols-2\">\n              <For each={components}>\n                {(c) => (\n                  <li>\n                    <NavigationMenuLink href={c.href}>\n                      <div class=\"font-medium\">{c.title}</div>\n                      <p class=\"text-muted-foreground line-clamp-2\">{c.description}</p>\n                    </NavigationMenuLink>\n                  </li>\n                )}\n              </For>\n            </ul>\n          </NavigationMenuContent>\n        </NavigationMenuItem>\n        <NavigationMenuItem value=\"cli\">\n          <NavigationMenuLink href=\"#/docs/cli\" class={navigationMenuTriggerStyle()}>\n            CLI\n          </NavigationMenuLink>\n        </NavigationMenuItem>\n      </NavigationMenuList>\n    </NavigationMenu>\n  )\n}\n"
+    }
+  ]
+}

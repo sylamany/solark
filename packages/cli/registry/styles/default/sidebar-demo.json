@@ -1,0 +1,16 @@
+{
+  "$schema": "https://sylamany.github.io/solark/schema/registry-item.json",
+  "name": "sidebar-demo",
+  "type": "registry:example",
+  "description": "An example of sidebar.",
+  "registryDependencies": [
+    "sidebar"
+  ],
+  "files": [
+    {
+      "path": "registry/default/examples/sidebar-demo.tsx",
+      "type": "registry:example",
+      "content": "import { HomeIcon, InboxIcon, SearchIcon, SettingsIcon } from \"@lucide/solid\"\nimport { For } from \"solid-js\"\nimport { Dynamic } from \"@solidjs/web\"\n\nimport {\n  Sidebar,\n  SidebarContent,\n  SidebarFooter,\n  SidebarGroup,\n  SidebarGroupLabel,\n  SidebarHeader,\n  SidebarInset,\n  SidebarMenu,\n  SidebarMenuButton,\n  SidebarMenuItem,\n  SidebarProvider,\n  SidebarTrigger,\n} from \"@/registry/default/ui/sidebar\"\n\nconst items = [\n  { title: \"Home\", icon: HomeIcon },\n  { title: \"Inbox\", icon: InboxIcon },\n  { title: \"Search\", icon: SearchIcon },\n]\n\nexport default function SidebarDemo() {\n  return (\n    // In an app, drop these classes: the sidebar is fixed to the window by default.\n    // Here it stays inside the preview box.\n    <SidebarProvider class=\"relative h-80 min-h-0 w-full max-w-xl overflow-hidden rounded-lg border\">\n      <Sidebar collapsible=\"icon\" class=\"absolute h-full\">\n        <SidebarHeader>\n          <span class=\"truncate px-2 font-semibold group-data-[collapsible=icon]:hidden\">\n            Acme Inc\n          </span>\n        </SidebarHeader>\n        <SidebarContent>\n          <SidebarGroup>\n            <SidebarGroupLabel>Application</SidebarGroupLabel>\n            <SidebarMenu>\n              <For each={items}>\n                {(item, i) => (\n                  <SidebarMenuItem>\n                    <SidebarMenuButton isActive={i() === 0} tooltip={item.title}>\n                      <Dynamic component={item.icon} />\n                      <span>{item.title}</span>\n                    </SidebarMenuButton>\n                  </SidebarMenuItem>\n                )}\n              </For>\n            </SidebarMenu>\n          </SidebarGroup>\n        </SidebarContent>\n        <SidebarFooter>\n          <SidebarMenu>\n            <SidebarMenuItem>\n              <SidebarMenuButton tooltip=\"Settings\">\n                <SettingsIcon />\n                <span>Settings</span>\n              </SidebarMenuButton>\n            </SidebarMenuItem>\n          </SidebarMenu>\n        </SidebarFooter>\n      </Sidebar>\n      <SidebarInset>\n        <header class=\"flex h-12 items-center gap-2 border-b px-3\">\n          <SidebarTrigger />\n          <span class=\"text-sm font-medium\">Dashboard</span>\n        </header>\n        <p class=\"text-muted-foreground p-4 text-sm\">\n          Press the button or Ctrl+B to toggle the sidebar.\n        </p>\n      </SidebarInset>\n    </SidebarProvider>\n  )\n}\n"
+    }
+  ]
+}

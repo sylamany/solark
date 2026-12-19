@@ -1,0 +1,16 @@
+{
+  "$schema": "https://sylamany.github.io/solark/schema/registry-item.json",
+  "name": "sheet-demo",
+  "type": "registry:example",
+  "description": "An example of sheet.",
+  "registryDependencies": [
+    "sheet"
+  ],
+  "files": [
+    {
+      "path": "registry/default/examples/sheet-demo.tsx",
+      "type": "registry:example",
+      "content": "import { For } from \"solid-js\"\n\nimport { Button } from \"@/registry/default/ui/button\"\nimport { Input } from \"@/registry/default/ui/input\"\nimport { Label } from \"@/registry/default/ui/label\"\nimport {\n  Sheet,\n  SheetClose,\n  SheetContent,\n  SheetDescription,\n  SheetFooter,\n  SheetHeader,\n  SheetTitle,\n  SheetTrigger,\n  type SheetSide,\n} from \"@/registry/default/ui/sheet\"\n\nconst sides: SheetSide[] = [\"top\", \"right\", \"bottom\", \"left\"]\n\nexport default function SheetDemo() {\n  return (\n    <div class=\"grid grid-cols-2 gap-2\">\n      <For each={sides}>\n        {(side) => (\n          <Sheet>\n            <SheetTrigger asChild={(props) => <Button variant=\"outline\" class=\"capitalize\" {...props()} />}>\n              {side}\n            </SheetTrigger>\n            <SheetContent side={side}>\n              <SheetHeader>\n                <SheetTitle>Edit profile</SheetTitle>\n                <SheetDescription>Make changes to your profile here.</SheetDescription>\n              </SheetHeader>\n              <div class=\"grid gap-2 px-4\">\n                <Label for={`sheet-name-${side}`}>Name</Label>\n                <Input id={`sheet-name-${side}`} value=\"Sam Lee\" />\n              </div>\n              <SheetFooter>\n                <Button>Save changes</Button>\n                <SheetClose asChild={(props) => <Button variant=\"outline\" {...props()} />}>\n                  Cancel\n                </SheetClose>\n              </SheetFooter>\n            </SheetContent>\n          </Sheet>\n        )}\n      </For>\n    </div>\n  )\n}\n"
+    }
+  ]
+}

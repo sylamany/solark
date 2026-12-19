@@ -541,6 +541,44 @@
     ]
   },
   {
+    "name": "menu",
+    "type": "registry:ui",
+    "title": "Menu",
+    "description": "A list of actions or options, opened by a button.",
+    "dependencies": [
+      "@ark-ui/solid@^6.0.0",
+      "@lucide/solid"
+    ],
+    "registryDependencies": [
+      "utils"
+    ],
+    "files": [
+      {
+        "path": "registry/default/ui/menu.tsx",
+        "type": "registry:ui"
+      }
+    ]
+  },
+  {
+    "name": "navigation-menu",
+    "type": "registry:ui",
+    "title": "Navigation Menu",
+    "description": "Links for site navigation, with panels of more links that open from the bar.",
+    "dependencies": [
+      "@ark-ui/solid@^6.0.0",
+      "@lucide/solid"
+    ],
+    "registryDependencies": [
+      "utils"
+    ],
+    "files": [
+      {
+        "path": "registry/default/ui/navigation-menu.tsx",
+        "type": "registry:ui"
+      }
+    ]
+  },
+  {
     "name": "pagination",
     "type": "registry:ui",
     "title": "Pagination",
@@ -683,6 +721,67 @@
     "files": [
       {
         "path": "registry/default/ui/separator.tsx",
+        "type": "registry:ui"
+      }
+    ]
+  },
+  {
+    "name": "sheet",
+    "type": "registry:ui",
+    "title": "Sheet",
+    "description": "A panel that slides in from an edge of the screen.",
+    "dependencies": [
+      "@ark-ui/solid@^6.0.0",
+      "@lucide/solid"
+    ],
+    "registryDependencies": [
+      "utils"
+    ],
+    "files": [
+      {
+        "path": "registry/default/ui/sheet.tsx",
+        "type": "registry:ui"
+      }
+    ]
+  },
+  {
+    "name": "sidebar",
+    "type": "registry:ui",
+    "title": "Sidebar",
+    "description": "A side panel for app navigation that collapses to icons or hides.",
+    "dependencies": [
+      "@ark-ui/solid@^6.0.0",
+      "@lucide/solid",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "utils",
+      "button",
+      "sheet",
+      "tooltip"
+    ],
+    "files": [
+      {
+        "path": "registry/default/ui/sidebar.tsx",
+        "type": "registry:ui"
+      }
+    ]
+  },
+  {
+    "name": "signature-pad",
+    "type": "registry:ui",
+    "title": "Signature Pad",
+    "description": "A box to draw a signature in, with a button to clear it.",
+    "dependencies": [
+      "@ark-ui/solid@^6.0.0",
+      "@lucide/solid"
+    ],
+    "registryDependencies": [
+      "utils"
+    ],
+    "files": [
+      {
+        "path": "registry/default/ui/signature-pad.tsx",
         "type": "registry:ui"
       }
     ]
@@ -977,6 +1076,34 @@
     ]
   },
   {
+    "name": "menu-demo",
+    "type": "registry:example",
+    "description": "An example of menu.",
+    "registryDependencies": [
+      "menu"
+    ],
+    "files": [
+      {
+        "path": "registry/default/examples/menu-demo.tsx",
+        "type": "registry:example"
+      }
+    ]
+  },
+  {
+    "name": "navigation-menu-demo",
+    "type": "registry:example",
+    "description": "An example of navigation-menu.",
+    "registryDependencies": [
+      "navigation-menu"
+    ],
+    "files": [
+      {
+        "path": "registry/default/examples/navigation-menu-demo.tsx",
+        "type": "registry:example"
+      }
+    ]
+  },
+  {
     "name": "pagination-demo",
     "type": "registry:example",
     "description": "An example of pagination.",
@@ -1084,6 +1211,48 @@
     "files": [
       {
         "path": "registry/default/examples/separator-demo.tsx",
+        "type": "registry:example"
+      }
+    ]
+  },
+  {
+    "name": "sheet-demo",
+    "type": "registry:example",
+    "description": "An example of sheet.",
+    "registryDependencies": [
+      "sheet"
+    ],
+    "files": [
+      {
+        "path": "registry/default/examples/sheet-demo.tsx",
+        "type": "registry:example"
+      }
+    ]
+  },
+  {
+    "name": "sidebar-demo",
+    "type": "registry:example",
+    "description": "An example of sidebar.",
+    "registryDependencies": [
+      "sidebar"
+    ],
+    "files": [
+      {
+        "path": "registry/default/examples/sidebar-demo.tsx",
+        "type": "registry:example"
+      }
+    ]
+  },
+  {
+    "name": "signature-pad-demo",
+    "type": "registry:example",
+    "description": "An example of signature-pad.",
+    "registryDependencies": [
+      "signature-pad"
+    ],
+    "files": [
+      {
+        "path": "registry/default/examples/signature-pad-demo.tsx",
         "type": "registry:example"
       }
     ]

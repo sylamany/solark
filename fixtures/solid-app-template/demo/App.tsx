@@ -68,6 +68,27 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "~/components/ui/pagination"
+import {
+  Menu,
+  MenuCheckboxItem,
+  MenuContent,
+  MenuItem,
+  MenuLabel,
+  MenuSeparator,
+  MenuShortcut,
+  MenuSub,
+  MenuSubTrigger,
+  MenuTrigger,
+} from "~/components/ui/menu"
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+  navigationMenuTriggerStyle,
+} from "~/components/ui/navigation-menu"
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover"
 import { Progress } from "~/components/ui/progress"
 import { QrCode, QrCodeOverlay } from "~/components/ui/qr-code"
@@ -84,6 +105,29 @@ import {
   SelectValue,
 } from "~/components/ui/select"
 import { Separator } from "~/components/ui/separator"
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "~/components/ui/sheet"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from "~/components/ui/sidebar"
+import { SignaturePad, SignaturePadLabel } from "~/components/ui/signature-pad"
 import { Slider, SliderLabel, SliderValue } from "~/components/ui/slider"
 import { Switch, SwitchLabel } from "~/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs"
@@ -99,8 +143,44 @@ const fruits = createListCollection({
   ],
 })
 
+/** The sidebar takes over the window, so it gets a page of its own: /?sidebar. */
+function SidebarPage() {
+  return (
+    <SidebarProvider>
+      <Sidebar collapsible="icon">
+        <SidebarHeader>Acme</SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Application</SidebarGroupLabel>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton isActive tooltip="Home">
+                  <span>Home</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Inbox">
+                  <span>Inbox</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+      <SidebarInset>
+        <SidebarTrigger />
+        <p>Page content</p>
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
+
 export default function App() {
+  if (new URLSearchParams(location.search).has("sidebar")) return <SidebarPage />
   const [progress, setProgress] = createSignal(40)
+  const [picked, setPicked] = createSignal("")
+  const [strokes, setStrokes] = createSignal(0)
+  const [statusBar, setStatusBar] = createSignal(true)
   const filters = useFilter({ sensitivity: "base" })
   const frameworks = useListCollection({
     initialItems: ["Solid", "React", "Svelte", "Vue"].map((label) => ({ label, value: label.toLowerCase() })),
@@ -216,6 +296,79 @@ export default function App() {
           </DialogContent>
         </Dialog>
 
+        <Sheet>
+          <SheetTrigger asChild={(props) => <Button variant="outline" {...props()} />}>
+            Open sheet
+          </SheetTrigger>
+          <SheetContent>
+            <SheetHeader>
+              <SheetTitle>Settings</SheetTitle>
+              <SheetDescription>Change your settings here.</SheetDescription>
+            </SheetHeader>
+            <SheetClose asChild={(props) => <Button variant="outline" {...props()} />}>
+              Done
+            </SheetClose>
+          </SheetContent>
+        </Sheet>
+
+        <Sheet>
+          <SheetTrigger asChild={(props) => <Button variant="outline" {...props()} />}>
+            Open left sheet
+          </SheetTrigger>
+          <SheetContent side="left">
+            <SheetTitle>Menu</SheetTitle>
+          </SheetContent>
+        </Sheet>
+
+        <Menu onSelect={(d) => setPicked(d.value)}>
+          <MenuTrigger asChild={(props) => <Button variant="outline" {...props()} />}>
+            Open menu
+          </MenuTrigger>
+          <MenuContent>
+            <MenuLabel>My account</MenuLabel>
+            <MenuItem value="profile">
+              Profile
+              <MenuShortcut>⇧⌘P</MenuShortcut>
+            </MenuItem>
+            <MenuCheckboxItem value="status-bar" checked={statusBar()} onCheckedChange={setStatusBar}>
+              Status bar
+            </MenuCheckboxItem>
+            <MenuSub>
+              <MenuSubTrigger>More</MenuSubTrigger>
+              <MenuContent>
+                <MenuItem value="export">Export</MenuItem>
+              </MenuContent>
+            </MenuSub>
+            <MenuSeparator />
+            <MenuItem value="logout" variant="destructive">
+              Log out
+            </MenuItem>
+          </MenuContent>
+        </Menu>
+        <span data-testid="menu-picked">{picked()}</span>
+
+        <NavigationMenu>
+          <NavigationMenuList>
+            <NavigationMenuItem value="products">
+              <NavigationMenuTrigger>Products</NavigationMenuTrigger>
+              <NavigationMenuContent>
+                <NavigationMenuLink href="#analytics">Analytics</NavigationMenuLink>
+              </NavigationMenuContent>
+            </NavigationMenuItem>
+            <NavigationMenuItem value="resources">
+              <NavigationMenuTrigger>Resources</NavigationMenuTrigger>
+              <NavigationMenuContent>
+                <NavigationMenuLink href="#blog">Blog</NavigationMenuLink>
+              </NavigationMenuContent>
+            </NavigationMenuItem>
+            <NavigationMenuItem value="docs">
+              <NavigationMenuLink href="#docs" current class={navigationMenuTriggerStyle()}>
+                Docs
+              </NavigationMenuLink>
+            </NavigationMenuItem>
+          </NavigationMenuList>
+        </NavigationMenu>
+
         <Popover>
           <PopoverTrigger asChild={(props) => <Button variant="outline" {...props()} />}>
             Open popover
@@ -274,6 +427,10 @@ export default function App() {
       </Slider>
       <Slider data-demo="price" defaultValue={[20, 80]} getAriaLabel={(d) => ["Minimum price", "Maximum price"][d.index]!} class="w-60" />
       <Slider data-demo="eq" orientation="vertical" defaultValue={[30]} getAriaLabel={() => "Bass"} class="h-32" />
+      <SignaturePad class="w-80" onDrawEnd={(d) => setStrokes(d.paths.length)}>
+        <SignaturePadLabel>Sign here</SignaturePadLabel>
+      </SignaturePad>
+      <span data-testid="signature-strokes">{strokes()}</span>
       <DatePicker data-demo="due" defaultValue={[parseDate("2026-03-15")]}>
         <DatePickerLabel>Due date</DatePickerLabel>
         <DatePickerControl />
