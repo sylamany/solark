@@ -187,7 +187,7 @@ try {
 
   // Rendering and styles
   check("all buttons rendered", (await js(`document.querySelectorAll('[data-slot=button]').length`)) >= 9)
-  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "color-picker", "combobox", "date-picker", "dialog-trigger", "floating-panel-trigger", "input", "label", "menu-trigger", "navigation-menu", "pagination", "popover-trigger", "progress", "qr-code", "radio-group", "scroll-area", "select-trigger", "separator", "sheet-trigger", "slider", "switch", "tabs", "textarea", "tooltip-trigger"]
+  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "color-picker", "combobox", "date-picker", "dialog-trigger", "floating-panel-trigger", "input", "label", "menu-trigger", "navigation-menu", "pagination", "popover-trigger", "progress", "qr-code", "radio-group", "scroll-area", "select-trigger", "separator", "signature-pad", "sheet-trigger", "slider", "switch", "tabs", "textarea", "tooltip-trigger"]
   const missing = await js(`JSON.stringify(${JSON.stringify(slots)}.filter((s) => !document.querySelector('[data-slot=' + s + ']')))`)
   check("every component rendered", missing === "[]", missing)
   const bg = await js(`getComputedStyle(document.documentElement).getPropertyValue('--background').trim()`)
@@ -469,6 +469,23 @@ try {
   await b.key("\uE013")
   await sleep(100)
   check("Slider vertical goes up with ArrowUp", (await values("eq")) === "[31]", await values("eq"))
+
+  const pad = "[data-slot=signature-pad-control]"
+  const padPaths = () => js(`document.querySelectorAll('[data-slot=signature-pad-segment] path').length`)
+  const padClear = `document.querySelector('[data-slot=signature-pad-clear]')`
+  await js(`document.querySelector(${JSON.stringify(pad)}).scrollIntoView({ block: "center" })`)
+  check("SignaturePad is a labelled drawing area", await js(`(() => { const c = document.querySelector(${JSON.stringify(pad)}); return c.getAttribute('role') === 'application' && !!c.getAttribute('aria-label') })()`))
+  check("SignaturePad hides its clear button while empty", await js(`${padClear}.hidden && ${padClear}.getBoundingClientRect().width === 0`))
+  const padBox = await box(pad)
+  await b.drag(padBox.x + padBox.w * 0.2, padBox.y + padBox.h * 0.5, padBox.w * 0.5, -padBox.h * 0.2)
+  await sleep(200)
+  check("SignaturePad draws a stroke", (await padPaths()) === 1, String(await padPaths()))
+  check("SignaturePad reports its strokes on draw end", (await js(`document.querySelector('[data-testid=signature-strokes]').textContent`)) === "1")
+  check("SignaturePad shows its clear button after drawing", await js(`!${padClear}.hidden && ${padClear}.getBoundingClientRect().width > 0`))
+  check("SignaturePad strokes take the theme's foreground", await js(`(() => { const p = document.createElement('div'); p.className = 'text-foreground'; document.body.appendChild(p); const want = getComputedStyle(p).color; p.remove(); return getComputedStyle(document.querySelector('[data-slot=signature-pad-segment]')).fill === want })()`))
+  await js(`${padClear}.click()`)
+  await sleep(200)
+  check("SignaturePad clears", (await padPaths()) === 0 && (await js(`${padClear}.hidden`)), String(await padPaths()))
   const dateInputs = (demo: string) => js(`JSON.stringify([...document.querySelectorAll('[data-demo=${demo}] [data-slot=date-picker-input]')].map((i) => i.value))`)
   const openCalendar = `document.querySelector('[data-slot=date-picker-content][data-state=open]')`
   const heading = () => js(`${openCalendar}?.querySelector('[data-slot=date-picker-view-trigger]')?.textContent.trim()`)

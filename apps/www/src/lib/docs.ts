@@ -52,6 +52,7 @@ const ARK_PARTS: Record<string, string> = {
   "scroll-area": "scroll-area",
   select: "select",
   sheet: "dialog",
+  "signature-pad": "signature-pad",
   slider: "slider",
   switch: "switch",
   tabs: "tabs",

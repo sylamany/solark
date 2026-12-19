@@ -767,6 +767,25 @@
       ]
     },
     {
+      "name": "signature-pad",
+      "type": "registry:ui",
+      "title": "Signature Pad",
+      "description": "A box to draw a signature in, with a button to clear it.",
+      "dependencies": [
+        "@ark-ui/solid",
+        "lucide-solid"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/default/ui/signature-pad.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "slider",
       "type": "registry:ui",
       "title": "Slider",
@@ -1219,6 +1238,20 @@
       "files": [
         {
           "path": "registry/default/examples/sidebar-demo.tsx",
+          "type": "registry:example"
+        }
+      ]
+    },
+    {
+      "name": "signature-pad-demo",
+      "type": "registry:example",
+      "description": "An example of signature-pad.",
+      "registryDependencies": [
+        "signature-pad"
+      ],
+      "files": [
+        {
+          "path": "registry/default/examples/signature-pad-demo.tsx",
           "type": "registry:example"
         }
       ]
