@@ -1,0 +1,16 @@
+{
+  "$schema": "https://sylamany.github.io/solark/schema/registry-item.json",
+  "name": "signature-pad-demo",
+  "type": "registry:example",
+  "description": "An example of signature-pad.",
+  "registryDependencies": [
+    "signature-pad"
+  ],
+  "files": [
+    {
+      "path": "registry/default/examples/signature-pad-demo.tsx",
+      "type": "registry:example",
+      "content": "import { SignaturePad, SignaturePadLabel } from \"@/registry/default/ui/signature-pad\"\n\nexport default function SignaturePadDemo() {\n  return (\n    <SignaturePad class=\"max-w-sm\">\n      <SignaturePadLabel>Sign below</SignaturePadLabel>\n    </SignaturePad>\n  )\n}\n"
+    }
+  ]
+}

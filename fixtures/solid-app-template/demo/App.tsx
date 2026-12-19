@@ -127,6 +127,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "~/components/ui/sidebar"
+import { SignaturePad, SignaturePadLabel } from "~/components/ui/signature-pad"
 import { Slider, SliderLabel, SliderValue } from "~/components/ui/slider"
 import { Switch, SwitchLabel } from "~/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs"
@@ -178,6 +179,7 @@ export default function App() {
   if (new URLSearchParams(location.search).has("sidebar")) return <SidebarPage />
   const [progress, setProgress] = createSignal(40)
   const [picked, setPicked] = createSignal("")
+  const [strokes, setStrokes] = createSignal(0)
   const [statusBar, setStatusBar] = createSignal(true)
   const filters = useFilter({ sensitivity: "base" })
   const frameworks = useListCollection({
@@ -425,6 +427,10 @@ export default function App() {
       </Slider>
       <Slider data-demo="price" defaultValue={[20, 80]} aria-label={["Minimum price", "Maximum price"]} class="w-60" />
       <Slider data-demo="eq" orientation="vertical" defaultValue={[30]} aria-label={["Bass"]} class="h-32" />
+      <SignaturePad class="w-80" onDrawEnd={(d) => setStrokes(d.paths.length)}>
+        <SignaturePadLabel>Sign here</SignaturePadLabel>
+      </SignaturePad>
+      <span data-testid="signature-strokes">{strokes()}</span>
       <DatePicker data-demo="due" defaultValue={[parseDate("2026-03-15")]}>
         <DatePickerLabel>Due date</DatePickerLabel>
         <DatePickerControl />
