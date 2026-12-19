@@ -187,7 +187,7 @@ try {
 
   // Rendering and styles
   check("all buttons rendered", (await js(`document.querySelectorAll('[data-slot=button]').length`)) >= 9)
-  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "color-picker", "combobox", "date-picker", "dialog-trigger", "floating-panel-trigger", "input", "label", "pagination", "popover-trigger", "progress", "qr-code", "radio-group", "scroll-area", "select-trigger", "separator", "sheet-trigger", "slider", "switch", "tabs", "textarea", "tooltip-trigger"]
+  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "color-picker", "combobox", "date-picker", "dialog-trigger", "floating-panel-trigger", "input", "label", "menu-trigger", "pagination", "popover-trigger", "progress", "qr-code", "radio-group", "scroll-area", "select-trigger", "separator", "sheet-trigger", "slider", "switch", "tabs", "textarea", "tooltip-trigger"]
   const missing = await js(`JSON.stringify(${JSON.stringify(slots)}.filter((s) => !document.querySelector('[data-slot=' + s + ']')))`)
   check("every component rendered", missing === "[]", missing)
   const bg = await js(`getComputedStyle(document.documentElement).getPropertyValue('--background').trim()`)
@@ -237,6 +237,32 @@ try {
   check("Popover stacks above a z-40 header", await onTop("popover-content"))
   await b.escape()
   await sleep(300)
+
+  const openMenu = `[...document.querySelectorAll('[data-slot=menu-content][data-state=open]')]`
+  await click("button", "Open menu")
+  await sleep(400)
+  check("Menu opens as a menu", await js(`${openMenu}.length === 1 && ${openMenu}[0].getAttribute('role') === 'menu'`))
+  check("Menu stacks above a z-40 header", await onTop("menu-content"))
+  check("Menu items are menuitems", await js(`${openMenu}[0].querySelectorAll('[role=menuitem]').length >= 3`))
+  check("MenuCheckboxItem shows its checked state", await js(`document.querySelector('[data-slot=menu-checkbox-item]').getAttribute('aria-checked') === 'true'`))
+  await click("[data-slot=menu-item]", "Profile⇧⌘P")
+  await sleep(400)
+  check("Picking a MenuItem closes the menu and reports its value", await js(`${openMenu}.length === 0 && document.querySelector('[data-testid=menu-picked]').textContent === 'profile'`))
+  await click("button", "Open menu")
+  await sleep(400)
+  await click("[data-slot=menu-checkbox-item]", "Status bar")
+  await sleep(400)
+  check("MenuCheckboxItem toggles", await js(`document.querySelector('[data-slot=menu-checkbox-item]').getAttribute('aria-checked') === 'false'`))
+  await click("button", "Open menu")
+  await sleep(400)
+  await click("[data-slot=menu-sub-trigger]", "More")
+  await sleep(400)
+  check("MenuSubTrigger opens a submenu", await js(`${openMenu}.length === 2 && ${openMenu}.some((m) => m.textContent.includes('Export'))`))
+  await b.escape()
+  await sleep(200)
+  await b.escape()
+  await sleep(400)
+  check("Menu closes on Escape", await js(`${openMenu}.length === 0`))
 
   const panel = `document.querySelector('[data-slot=floating-panel-content]')`
   // Objects come back from BiDi in its own serialized form; send JSON instead.

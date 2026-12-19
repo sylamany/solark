@@ -39,6 +39,7 @@ export const ui_items: RegistryItem[] = [
   ui("floating-panel", "A window you can drag, resize, minimize and maximize.", [ARK, ICONS]),
   ui("input", "A text field."),
   ui("label", "An accessible label for a control.", [ARK]),
+  ui("menu", "A list of actions or options, opened by a button.", [ARK, ICONS]),
   ui("pagination", "Buttons for moving between pages of content.", [ARK, ICONS], ["button"]),
   ui("popover", "Rich content in a floating panel, opened by a button.", [ARK]),
   ui("progress", "A bar showing how far a task has got.", [ARK]),
