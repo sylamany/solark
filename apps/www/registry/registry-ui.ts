@@ -40,6 +40,7 @@ export const ui_items: RegistryItem[] = [
   ui("input", "A text field."),
   ui("label", "An accessible label for a control.", [ARK]),
   ui("menu", "A list of actions or options, opened by a button.", [ARK, ICONS]),
+  ui("navigation-menu", "Links for site navigation, with panels of more links that open from the bar.", [ARK, ICONS]),
   ui("pagination", "Buttons for moving between pages of content.", [ARK, ICONS], ["button"]),
   ui("popover", "Rich content in a floating panel, opened by a button.", [ARK]),
   ui("progress", "A bar showing how far a task has got.", [ARK]),

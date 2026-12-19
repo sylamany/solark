@@ -187,7 +187,7 @@ try {
 
   // Rendering and styles
   check("all buttons rendered", (await js(`document.querySelectorAll('[data-slot=button]').length`)) >= 9)
-  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "color-picker", "combobox", "date-picker", "dialog-trigger", "floating-panel-trigger", "input", "label", "menu-trigger", "pagination", "popover-trigger", "progress", "qr-code", "radio-group", "scroll-area", "select-trigger", "separator", "sheet-trigger", "slider", "switch", "tabs", "textarea", "tooltip-trigger"]
+  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "color-picker", "combobox", "date-picker", "dialog-trigger", "floating-panel-trigger", "input", "label", "menu-trigger", "navigation-menu", "pagination", "popover-trigger", "progress", "qr-code", "radio-group", "scroll-area", "select-trigger", "separator", "sheet-trigger", "slider", "switch", "tabs", "textarea", "tooltip-trigger"]
   const missing = await js(`JSON.stringify(${JSON.stringify(slots)}.filter((s) => !document.querySelector('[data-slot=' + s + ']')))`)
   check("every component rendered", missing === "[]", missing)
   const bg = await js(`getComputedStyle(document.documentElement).getPropertyValue('--background').trim()`)
@@ -263,6 +263,26 @@ try {
   await b.escape()
   await sleep(400)
   check("Menu closes on Escape", await js(`${openMenu}.length === 0`))
+
+  const navViewport = `document.querySelector('[data-slot=navigation-menu-viewport]')`
+  const navShown = (text: string) =>
+    js(`(() => { const v = ${navViewport}; return !!v && !v.hidden && [...v.querySelectorAll('[data-slot=navigation-menu-content]')].some((c) => !c.hidden && c.textContent.includes(${JSON.stringify(text)}) && c.getBoundingClientRect().width > 0) })()`)
+  const navTrigger = (text: string) => `[...document.querySelectorAll('[data-slot=navigation-menu-trigger]')].find((t) => t.textContent.trim() === ${JSON.stringify(text)})`
+  // onTop reads elementFromPoint, which only sees what is on screen
+  await js(`document.querySelector('[data-slot=navigation-menu]').scrollIntoView({ block: "start" })`)
+  await click("[data-slot=navigation-menu-trigger]", "Products")
+  await sleep(500)
+  check("NavigationMenuTrigger opens its content in the viewport", (await navShown("Analytics")) && (await js(`${navTrigger("Products")}.getAttribute('aria-expanded') === 'true'`)))
+  check("NavigationMenu viewport sits under its trigger", await js(`(() => { const t = ${navTrigger("Products")}.getBoundingClientRect(); const v = ${navViewport}.getBoundingClientRect(); return v.top >= t.bottom - 1 && Math.abs(v.left - t.left) <= 2 })()`))
+  check("NavigationMenu viewport stacks above a z-40 header", await onTop("navigation-menu-viewport"))
+  await click("[data-slot=navigation-menu-trigger]", "Resources")
+  await sleep(500)
+  check("Another NavigationMenuTrigger swaps the content", (await navShown("Blog")) && !(await navShown("Analytics")))
+  await b.escape()
+  await sleep(500)
+  check("NavigationMenu closes on Escape", await js(`(() => { const v = ${navViewport}; return !v || v.hidden || v.dataset.state === 'closed' })()`))
+  check("NavigationMenuLink current marks the page", await js(`[...document.querySelectorAll('[data-slot=navigation-menu-link]')].find((l) => l.textContent.trim() === 'Docs')?.getAttribute('aria-current') === 'page'`))
+  await js(`scrollTo(0, 0)`)
 
   const panel = `document.querySelector('[data-slot=floating-panel-content]')`
   // Objects come back from BiDi in its own serialized form; send JSON instead.

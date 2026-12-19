@@ -43,6 +43,7 @@ const ARK_PARTS: Record<string, string> = {
   dialog: "dialog",
   "floating-panel": "floating-panel",
   menu: "menu",
+  "navigation-menu": "navigation-menu",
   pagination: "pagination",
   popover: "popover",
   progress: "progress-linear",

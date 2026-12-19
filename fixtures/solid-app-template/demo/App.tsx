@@ -80,6 +80,15 @@ import {
   MenuSubTrigger,
   MenuTrigger,
 } from "~/components/ui/menu"
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+  navigationMenuTriggerStyle,
+} from "~/components/ui/navigation-menu"
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover"
 import { Progress } from "~/components/ui/progress"
 import { QrCode, QrCodeOverlay } from "~/components/ui/qr-code"
@@ -335,6 +344,28 @@ export default function App() {
           </MenuContent>
         </Menu>
         <span data-testid="menu-picked">{picked()}</span>
+
+        <NavigationMenu>
+          <NavigationMenuList>
+            <NavigationMenuItem value="products">
+              <NavigationMenuTrigger>Products</NavigationMenuTrigger>
+              <NavigationMenuContent>
+                <NavigationMenuLink href="#analytics">Analytics</NavigationMenuLink>
+              </NavigationMenuContent>
+            </NavigationMenuItem>
+            <NavigationMenuItem value="resources">
+              <NavigationMenuTrigger>Resources</NavigationMenuTrigger>
+              <NavigationMenuContent>
+                <NavigationMenuLink href="#blog">Blog</NavigationMenuLink>
+              </NavigationMenuContent>
+            </NavigationMenuItem>
+            <NavigationMenuItem value="docs">
+              <NavigationMenuLink href="#docs" current class={navigationMenuTriggerStyle()}>
+                Docs
+              </NavigationMenuLink>
+            </NavigationMenuItem>
+          </NavigationMenuList>
+        </NavigationMenu>
 
         <Popover>
           <PopoverTrigger asChild={(props) => <Button variant="outline" {...props()} />}>
