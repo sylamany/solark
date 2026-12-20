@@ -5,7 +5,8 @@ export default {
     {
       slug: "types",
       title: "Types",
-      description: "Use toaster.success, info, warning and error to set the toast type. Error toasts use the destructive colour.",
+      description:
+        "Use toaster.success, warning, error and loading to set the toast type. Each gets its own icon and colour; info is Ark's default type, so it stays neutral like a plain toaster.create().",
     },
     {
       slug: "promise",
@@ -21,6 +22,7 @@ export default {
   apiNotes: [
     "Render Toaster once in your app, then call toaster from anywhere. The toaster is created with Ark UI's createToaster (placement bottom-end, overlapping stack).",
     "Rendering a second Toaster for the same toaster would show every toast twice.",
+    "Toast types are styled through data-type: success (green), warning (amber) and error (destructive) get a coloured icon and title, loading gets a spinner. Restyle them with the data-[type=...] classes in toast.tsx.",
   ],
   api: [
     {
@@ -29,7 +31,7 @@ export default {
       props: [{ name: "class", type: "string", description: "Extra classes for every toast, merged with tailwind-merge." }],
       dataAttributes: [
         { name: "data-state", value: '"open" | "closed"' },
-        { name: "data-type", value: '"success" | "error" | "loading" | "info" | "warning"' },
+        { name: "data-type", value: '"success" | "error" | "loading" | "info" | "warning". Drives the icon and colour; info (the default) has none.' },
         { name: "data-placement", value: "The toaster placement, e.g. bottom-end" },
         { name: "data-paused", value: "Present while the timer is paused (hover or focus)" },
         { name: "data-overlap", value: "Present when toasts are stacked on top of each other" },
