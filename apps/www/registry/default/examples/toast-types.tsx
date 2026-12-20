@@ -29,6 +29,12 @@ export default function ToastTypes() {
       >
         Error
       </Button>
+      <Button
+        variant="outline"
+        onClick={() => toaster.loading({ title: "Uploading…", description: "report.pdf", duration: 3000 })}
+      >
+        Loading
+      </Button>
     </div>
   )
 }
