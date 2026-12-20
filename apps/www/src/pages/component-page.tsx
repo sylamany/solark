@@ -3,12 +3,13 @@ import { For, Show } from "solid-js"
 
 import { Badge } from "@/registry/default/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/default/ui/tabs"
+import { ApiReference } from "../components/api-reference"
 import { CodeBlock } from "../components/code-block"
 import { ComponentPreview } from "../components/component-preview"
 import { InstallTabs } from "../components/install-tabs"
 import { docs, type DocItem } from "../lib/docs"
 import { href } from "../lib/router"
-import { Code, H2, P, PageHeader, Step, Steps } from "./prose"
+import { Code, H2, H3, P, PageHeader, Step, Steps } from "./prose"
 
 export function ComponentPage(props: { doc: DocItem }) {
   const index = () => docs.findIndex((d) => d.name === props.doc.name)
@@ -78,6 +79,33 @@ export function ComponentPage(props: { doc: DocItem }) {
         <H2 id="usage">Usage</H2>
         <CodeBlock code={usage()} class="mt-4" />
       </section>
+
+      <Show when={props.doc.examples.length > 0}>
+        <section>
+          <H2 id="examples">Examples</H2>
+          <For each={props.doc.examples}>
+            {(ex) => (
+              <div class="space-y-3">
+                <H3>{ex.title}</H3>
+                <Show when={ex.description}>
+                  <P class="text-muted-foreground">{ex.description}</P>
+                </Show>
+                <ComponentPreview demo={ex.demo} source={ex.source} class="min-h-[240px]" />
+              </div>
+            )}
+          </For>
+        </section>
+      </Show>
+
+      <Show when={props.doc.api.length > 0}>
+        <section>
+          <H2 id="api-reference">API Reference</H2>
+          <For each={props.doc.apiNotes}>{(note) => <P class="text-muted-foreground">{note}</P>}</For>
+          <div class="mt-6">
+            <ApiReference parts={props.doc.api} />
+          </div>
+        </section>
+      </Show>
 
       <div class="flex items-center justify-between border-t pt-6 text-sm">
         <Show when={prev()} fallback={<span />}>
