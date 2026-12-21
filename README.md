@@ -64,6 +64,22 @@ Solid 2 isn't supported yet; it will follow once Ark UI's Solid 2 version (v6) i
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for local development, tests, releases and branches.
 
+## Acknowledgements
+
+solark stands on the work of these projects:
+
+- [shadcn/ui](https://ui.shadcn.com) by [@shadcn](https://github.com/shadcn): the copy-in approach,
+  the CLI and registry design, and the component styles that solark ports to Solid.
+- [Ark UI](https://ark-ui.com) and [Zag.js](https://zagjs.com) by the
+  [Chakra UI](https://github.com/chakra-ui) team: the accessible, headless primitives behind every
+  interactive component.
+- [SolidJS](https://www.solidjs.com): the reactive UI library solark is built for.
+- [Tailwind CSS](https://tailwindcss.com): the styling.
+- [Lucide](https://lucide.dev): the icons.
+- [class-variance-authority](https://cva.style), [tailwind-merge](https://github.com/dcastil/tailwind-merge)
+  and [tw-animate-css](https://github.com/Wombosvideo/tw-animate-css): component variants, class
+  merging and animations.
+
 ## License
 
 [MIT](LICENSE)
