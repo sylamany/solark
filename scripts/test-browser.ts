@@ -187,7 +187,7 @@ try {
 
   // Rendering and styles
   check("all buttons rendered", (await js(`document.querySelectorAll('[data-slot=button]').length`)) >= 9)
-  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "color-picker", "combobox", "date-picker", "dialog-trigger", "floating-panel-trigger", "input", "label", "menu-trigger", "navigation-menu", "pagination", "popover-trigger", "progress", "qr-code", "radio-group", "scroll-area", "select-trigger", "separator", "signature-pad", "sheet-trigger", "slider", "switch", "tabs", "textarea", "tooltip-trigger"]
+  const slots = ["accordion", "avatar", "badge", "card", "checkbox", "color-picker", "combobox", "date-picker", "dialog-trigger", "floating-panel-trigger", "input", "label", "menu-trigger", "navigation-menu", "pagination", "popover-trigger", "progress", "qr-code", "radio-group", "scroll-area", "select-trigger", "separator", "signature-pad", "sheet-trigger", "slider", "switch", "table", "tabs", "textarea", "tooltip-trigger"]
   const missing = await js(`JSON.stringify(${JSON.stringify(slots)}.filter((s) => !document.querySelector('[data-slot=' + s + ']')))`)
   check("every component rendered", missing === "[]", missing)
   const bg = await js(`getComputedStyle(document.documentElement).getPropertyValue('--background').trim()`)
@@ -385,6 +385,8 @@ try {
   check("Switch toggles", (await js(`document.querySelector(${JSON.stringify(part("switch", "root"))}).dataset.state`)) === "checked")
   await click("[role=tab]", "Password")
   await sleep(300)
+  check("Table renders semantic parts", await js(`(() => { const t = document.querySelector('[data-slot=table]'); return t.tagName === 'TABLE' && !!t.querySelector('thead[data-slot=table-header]') && !!t.querySelector('tbody[data-slot=table-body]') && !!t.querySelector('tfoot[data-slot=table-footer]') && t.querySelector('caption[data-slot=table-caption]').textContent === 'Recent invoices' && t.parentElement.dataset.slot === 'table-container' })()`))
+  check("Table highlights a selected row", await js(`(() => { const rows = document.querySelectorAll('[data-slot=table-body] [data-slot=table-row]'); return getComputedStyle(rows[1]).backgroundColor !== getComputedStyle(rows[0]).backgroundColor })()`))
   check("Tabs switch", await js(`[...document.querySelectorAll('[role=tabpanel]')].some((p) => !p.hidden && p.textContent.includes('Password settings'))`))
   await click("[data-slot=accordion-trigger]", "Is it styled?")
   await sleep(500)
@@ -405,7 +407,8 @@ try {
   await sleep(800)
   check("Toast closes", !(await js(`!!document.querySelector('[data-slot=toast][data-state=open]')`)))
   const currentPage = () => js(`document.querySelector('[data-slot=pagination] [aria-current=page]')?.textContent.trim()`)
-  check("Pagination starts on page 1", (await currentPage()) === "1" && (await js(`document.querySelector('[data-slot=pagination-previous]').disabled`)))
+  // Zag v2 keeps the unavailable trigger focusable: aria-disabled instead of disabled
+  check("Pagination starts on page 1", (await currentPage()) === "1" && (await js(`(() => { const b = document.querySelector('[data-slot=pagination-previous]'); return b.disabled || b.getAttribute('aria-disabled') === 'true' })()`)))
   await click("[data-slot=pagination-next]")
   await sleep(300)
   check("Pagination goes to the next page", (await currentPage()) === "2", await currentPage())

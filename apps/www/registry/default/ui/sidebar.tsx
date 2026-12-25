@@ -100,7 +100,7 @@ function SidebarProvider(props: SidebarProviderProps) {
   }
 
   return (
-    <SidebarContext.Provider value={value}>
+    <SidebarContext value={value}>
       <div
         data-slot="sidebar-wrapper"
         style={{
@@ -113,7 +113,7 @@ function SidebarProvider(props: SidebarProviderProps) {
       >
         {merged.children}
       </div>
-    </SidebarContext.Provider>
+    </SidebarContext>
   )
 }
 
@@ -351,7 +351,7 @@ type SidebarMenuButtonProps = HTMLArkProps<"button"> &
   }
 
 function SidebarMenuButton(props: SidebarMenuButtonProps) {
-  const others = omit(props, "class", "size", "isActive", "tooltip", "asChild")
+  const others = omit(props, "class", "size", "isActive", "tooltip", "asChild", "id", "value")
   const { isMobile, state } = useSidebar()
   const buttonProps = () => ({
     "data-slot": "sidebar-menu-button",
@@ -364,17 +364,19 @@ function SidebarMenuButton(props: SidebarMenuButtonProps) {
   return (
     <Show
       when={props.tooltip}
-      fallback={<ark.button {...buttonProps()} {...others} asChild={props.asChild} />}
+      fallback={<ark.button id={props.id} value={props.value} {...buttonProps()} {...others} asChild={props.asChild} />}
     >
       <Tooltip
         positioning={{ placement: "right" }}
         disabled={state() !== "collapsed" || isMobile()}
       >
         <TooltipTrigger
+          // Ark v6 trigger props: id and value are plain strings (value picks one of several triggers)
+          id={props.id as string | undefined}
           {...buttonProps()}
           {...others}
           asChild={(triggerProps) => (
-            <ark.button {...triggerProps()} asChild={props.asChild} />
+            <ark.button {...triggerProps()} value={props.value} asChild={props.asChild} />
           )}
         />
         <TooltipContent>{props.tooltip}</TooltipContent>

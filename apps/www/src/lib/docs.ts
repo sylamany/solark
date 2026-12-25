@@ -2,23 +2,42 @@ import type { Component } from "solid-js"
 
 import type { RegistryItem } from "../../../../packages/cli/src/registry/schema"
 import { ui_items } from "../../registry/registry-ui"
+import type { ComponentContent, PartDoc } from "../content/types"
 
 /** The demos, rendered live (registry/default/examples/<name>-demo.tsx). */
 const demoModules = import.meta.glob<{ default: Component }>(
   "/registry/default/examples/*-demo.tsx",
   { eager: true }
 )
+/** Every example (main demos and the extra ones), rendered live. */
+const exampleModules = import.meta.glob<{ default: Component }>(
+  "/registry/default/examples/*.tsx",
+  { eager: true }
+)
 /** Raw sources for the Code tabs. */
-const demoSources = import.meta.glob<string>("/registry/default/examples/*-demo.tsx", {
+const demoSources = import.meta.glob<string>("/registry/default/examples/*.tsx", {
   query: "?raw",
   import: "default",
   eager: true,
 })
+/** Extra docs per component: more examples and the API reference (src/content/components/<name>.ts). */
+const contentModules = import.meta.glob<{ default: ComponentContent }>("/src/content/components/*.ts", {
+  eager: true,
+})
+
 const uiSources = import.meta.glob<string>("/registry/default/ui/*.tsx", {
   query: "?raw",
   import: "default",
   eager: true,
 })
+
+export interface ExampleItem {
+  slug: string
+  title: string
+  description?: string
+  demo?: Component
+  source: string
+}
 
 export interface DocItem {
   item: RegistryItem
@@ -31,6 +50,10 @@ export interface DocItem {
   exports: string[]
   /** Ark UI primitive this component wraps, for the docs link. */
   ark?: string
+  /** Extra examples below the main demo. */
+  examples: ExampleItem[]
+  apiNotes: string[]
+  api: PartDoc[]
 }
 
 const ARK_PARTS: Record<string, string> = {
@@ -73,6 +96,11 @@ function exportsOf(source: string): string[] {
 
 export const docs: DocItem[] = ui_items.map((item) => {
   const src = uiSources[`/registry/default/ui/${item.name}.tsx`] ?? ""
+  const content = contentModules[`/src/content/components/${item.name}.ts`]?.default ?? {}
+  const examples = (content.examples ?? []).map((ex) => {
+    const file = `/registry/default/examples/${item.name}-${ex.slug}.tsx`
+    return { ...ex, demo: exampleModules[file]?.default, source: demoSources[file] ?? "" }
+  })
   return {
     item,
     name: item.name,
@@ -83,6 +111,9 @@ export const docs: DocItem[] = ui_items.map((item) => {
     source: src,
     exports: exportsOf(src).filter((e) => !/Variants$/.test(e)),
     ark: ARK_PARTS[item.name],
+    examples,
+    apiNotes: content.apiNotes ?? [],
+    api: content.api ?? [],
   }
 })
 
