@@ -1,0 +1,18 @@
+{
+  "$schema": "https://sylamany.github.io/solark/schema/registry-item.json",
+  "name": "table",
+  "type": "registry:ui",
+  "title": "Table",
+  "description": "A responsive table for rows of data, with header, footer and caption.",
+  "dependencies": [],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/default/ui/table.tsx",
+      "type": "registry:ui",
+      "content": "import { splitProps, type ComponentProps } from \"solid-js\"\n\nimport { cn } from \"@/registry/default/lib/utils\"\n\n/** The table, wrapped in a container that scrolls sideways when the table is wider than its parent. */\nfunction Table(props: ComponentProps<\"table\">) {\n  const [local, others] = splitProps(props, [\"class\"])\n  return (\n    <div data-slot=\"table-container\" class=\"relative w-full overflow-x-auto\">\n      <table data-slot=\"table\" class={cn(\"w-full caption-bottom text-sm\", local.class)} {...others} />\n    </div>\n  )\n}\n\nfunction TableHeader(props: ComponentProps<\"thead\">) {\n  const [local, others] = splitProps(props, [\"class\"])\n  return <thead data-slot=\"table-header\" class={cn(\"[&_tr]:border-b\", local.class)} {...others} />\n}\n\nfunction TableBody(props: ComponentProps<\"tbody\">) {\n  const [local, others] = splitProps(props, [\"class\"])\n  return <tbody data-slot=\"table-body\" class={cn(\"[&_tr:last-child]:border-0\", local.class)} {...others} />\n}\n\nfunction TableFooter(props: ComponentProps<\"tfoot\">) {\n  const [local, others] = splitProps(props, [\"class\"])\n  return (\n    <tfoot\n      data-slot=\"table-footer\"\n      class={cn(\"bg-muted/50 border-t font-medium [&>tr]:last:border-b-0\", local.class)}\n      {...others}\n    />\n  )\n}\n\nfunction TableRow(props: ComponentProps<\"tr\">) {\n  const [local, others] = splitProps(props, [\"class\"])\n  return (\n    <tr\n      data-slot=\"table-row\"\n      class={cn(\"hover:bg-muted/50 data-[state=selected]:bg-muted border-b transition-colors\", local.class)}\n      {...others}\n    />\n  )\n}\n\nfunction TableHead(props: ComponentProps<\"th\">) {\n  const [local, others] = splitProps(props, [\"class\"])\n  return (\n    <th\n      data-slot=\"table-head\"\n      class={cn(\n        \"text-foreground h-10 px-2 text-left align-middle font-medium whitespace-nowrap [&:has([data-slot=checkbox])]:pr-0 [&>[data-slot=checkbox]]:translate-y-[2px]\",\n        local.class\n      )}\n      {...others}\n    />\n  )\n}\n\nfunction TableCell(props: ComponentProps<\"td\">) {\n  const [local, others] = splitProps(props, [\"class\"])\n  return (\n    <td\n      data-slot=\"table-cell\"\n      class={cn(\n        \"p-2 align-middle whitespace-nowrap [&:has([data-slot=checkbox])]:pr-0 [&>[data-slot=checkbox]]:translate-y-[2px]\",\n        local.class\n      )}\n      {...others}\n    />\n  )\n}\n\nfunction TableCaption(props: ComponentProps<\"caption\">) {\n  const [local, others] = splitProps(props, [\"class\"])\n  return (\n    <caption data-slot=\"table-caption\" class={cn(\"text-muted-foreground mt-4 text-sm\", local.class)} {...others} />\n  )\n}\n\nexport { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell, TableCaption }\n"
+    }
+  ]
+}

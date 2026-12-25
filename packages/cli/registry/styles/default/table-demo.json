@@ -1,0 +1,16 @@
+{
+  "$schema": "https://sylamany.github.io/solark/schema/registry-item.json",
+  "name": "table-demo",
+  "type": "registry:example",
+  "description": "An example of table.",
+  "registryDependencies": [
+    "table"
+  ],
+  "files": [
+    {
+      "path": "registry/default/examples/table-demo.tsx",
+      "type": "registry:example",
+      "content": "import { For } from \"solid-js\"\n\nimport {\n  Table,\n  TableBody,\n  TableCaption,\n  TableCell,\n  TableFooter,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from \"@/registry/default/ui/table\"\n\nconst invoices = [\n  { invoice: \"INV001\", status: \"Paid\", method: \"Credit Card\", amount: 250 },\n  { invoice: \"INV002\", status: \"Pending\", method: \"PayPal\", amount: 150 },\n  { invoice: \"INV003\", status: \"Unpaid\", method: \"Bank Transfer\", amount: 350 },\n  { invoice: \"INV004\", status: \"Paid\", method: \"Credit Card\", amount: 450 },\n  { invoice: \"INV005\", status: \"Paid\", method: \"PayPal\", amount: 550 },\n]\n\nconst usd = (n: number) => n.toLocaleString(\"en-US\", { style: \"currency\", currency: \"USD\" })\n\nexport default function TableDemo() {\n  return (\n    <Table class=\"max-w-xl\">\n      <TableCaption>A list of your recent invoices.</TableCaption>\n      <TableHeader>\n        <TableRow>\n          <TableHead class=\"w-[100px]\">Invoice</TableHead>\n          <TableHead>Status</TableHead>\n          <TableHead>Method</TableHead>\n          <TableHead class=\"text-right\">Amount</TableHead>\n        </TableRow>\n      </TableHeader>\n      <TableBody>\n        <For each={invoices}>\n          {(row) => (\n            <TableRow>\n              <TableCell class=\"font-medium\">{row.invoice}</TableCell>\n              <TableCell>{row.status}</TableCell>\n              <TableCell>{row.method}</TableCell>\n              <TableCell class=\"text-right\">{usd(row.amount)}</TableCell>\n            </TableRow>\n          )}\n        </For>\n      </TableBody>\n      <TableFooter>\n        <TableRow>\n          <TableCell colSpan={3}>Total</TableCell>\n          <TableCell class=\"text-right\">{usd(invoices.reduce((sum, r) => sum + r.amount, 0))}</TableCell>\n        </TableRow>\n      </TableFooter>\n    </Table>\n  )\n}\n"
+    }
+  ]
+}

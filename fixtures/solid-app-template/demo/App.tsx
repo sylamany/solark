@@ -130,6 +130,16 @@ import {
 import { SignaturePad, SignaturePadLabel } from "~/components/ui/signature-pad"
 import { Slider, SliderLabel, SliderValue } from "~/components/ui/slider"
 import { Switch, SwitchLabel } from "~/components/ui/switch"
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs"
 import { Textarea } from "~/components/ui/textarea"
 import { Toaster, toaster } from "~/components/ui/toast"
@@ -464,6 +474,31 @@ export default function App() {
           <QrCodeOverlay class="size-6 rounded-sm bg-white" />
         </QrCode>
       </div>
+      <Table class="w-96">
+        <TableCaption>Recent invoices</TableCaption>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Invoice</TableHead>
+            <TableHead class="text-right">Amount</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell>INV001</TableCell>
+            <TableCell class="text-right">$250.00</TableCell>
+          </TableRow>
+          <TableRow data-state="selected">
+            <TableCell>INV002</TableCell>
+            <TableCell class="text-right">$150.00</TableCell>
+          </TableRow>
+        </TableBody>
+        <TableFooter>
+          <TableRow>
+            <TableCell>Total</TableCell>
+            <TableCell class="text-right">$400.00</TableCell>
+          </TableRow>
+        </TableFooter>
+      </Table>
       <Toaster />
     </main>
   )
