@@ -33,7 +33,7 @@
     },
     "packages/cli": {
       "name": "solark",
-      "version": "0.8.0",
+      "version": "0.9.0",
       "bin": {
         "solark": "dist/index.js",
       },
