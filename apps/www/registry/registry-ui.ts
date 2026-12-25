@@ -54,6 +54,7 @@ export const ui_items: RegistryItem[] = [
   ui("signature-pad", "A box to draw a signature in, with a button to clear it.", [ARK, ICONS]),
   ui("slider", "A handle you drag along a track to pick a value or a range.", [ARK]),
   ui("switch", "A control that turns an option on or off.", [ARK]),
+  ui("table", "A responsive table for rows of data, with header, footer and caption."),
   ui("tabs", "Layered sections of content shown one at a time.", [ARK]),
   ui("textarea", "A multi-line text field."),
   ui("toast", "A short message that pops up and goes away on its own.", [ARK, ICONS]),
