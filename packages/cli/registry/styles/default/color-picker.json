@@ -5,7 +5,7 @@
   "title": "Color Picker",
   "description": "A control for picking a color, with a hex field and a popup picker.",
   "dependencies": [
-    "@ark-ui/solid@^6.0.0",
+    "@ark-ui/solid@^6.0.0-next.1",
     "@lucide/solid"
   ],
   "registryDependencies": [

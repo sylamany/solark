@@ -5,7 +5,7 @@
   "title": "QR Code",
   "description": "A QR code drawn from a text or link.",
   "dependencies": [
-    "@ark-ui/solid@^6.0.0"
+    "@ark-ui/solid@^6.0.0-next.1"
   ],
   "registryDependencies": [
     "utils"

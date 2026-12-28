@@ -5,7 +5,7 @@
   "title": "Radio Group",
   "description": "A set of options where only one can be picked.",
   "dependencies": [
-    "@ark-ui/solid@^6.0.0"
+    "@ark-ui/solid@^6.0.0-next.1"
   ],
   "registryDependencies": [
     "utils"

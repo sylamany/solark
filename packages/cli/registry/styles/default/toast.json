@@ -5,7 +5,7 @@
   "title": "Toast",
   "description": "A short message that pops up and goes away on its own.",
   "dependencies": [
-    "@ark-ui/solid@^6.0.0",
+    "@ark-ui/solid@^6.0.0-next.1",
     "@lucide/solid"
   ],
   "registryDependencies": [

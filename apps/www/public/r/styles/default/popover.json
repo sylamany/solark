@@ -5,7 +5,7 @@
   "title": "Popover",
   "description": "Rich content in a floating panel, opened by a button.",
   "dependencies": [
-    "@ark-ui/solid@^6.0.0"
+    "@ark-ui/solid@^6.0.0-next.1"
   ],
   "registryDependencies": [
     "utils"

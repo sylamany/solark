@@ -5,7 +5,7 @@
   "title": "Select",
   "description": "A list of options to pick from, opened by a button.",
   "dependencies": [
-    "@ark-ui/solid@^6.0.0",
+    "@ark-ui/solid@^6.0.0-next.1",
     "@lucide/solid"
   ],
   "registryDependencies": [

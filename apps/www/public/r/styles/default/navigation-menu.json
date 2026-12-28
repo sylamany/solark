@@ -5,7 +5,7 @@
   "title": "Navigation Menu",
   "description": "Links for site navigation, with panels of more links that open from the bar.",
   "dependencies": [
-    "@ark-ui/solid@^6.0.0",
+    "@ark-ui/solid@^6.0.0-next.1",
     "@lucide/solid"
   ],
   "registryDependencies": [

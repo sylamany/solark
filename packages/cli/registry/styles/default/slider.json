@@ -5,7 +5,7 @@
   "title": "Slider",
   "description": "A handle you drag along a track to pick a value or a range.",
   "dependencies": [
-    "@ark-ui/solid@^6.0.0"
+    "@ark-ui/solid@^6.0.0-next.1"
   ],
   "registryDependencies": [
     "utils"

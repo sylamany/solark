@@ -5,7 +5,7 @@
   "title": "Tooltip",
   "description": "A short label shown on hover or focus.",
   "dependencies": [
-    "@ark-ui/solid@^6.0.0"
+    "@ark-ui/solid@^6.0.0-next.1"
   ],
   "registryDependencies": [
     "utils"
