@@ -1,5 +1,13 @@
 import { For, Show } from "solid-js"
 
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/registry/default/ui/table"
 import type { PartDoc } from "../content/types"
 
 function Mono(props: { children: string; class?: string }) {
@@ -25,62 +33,62 @@ export function ApiReference(props: { parts: PartDoc[] }) {
             <p class="text-muted-foreground leading-7">{part.description}</p>
 
             <Show when={(part.props ?? []).length > 0}>
-              <div class="overflow-x-auto rounded-lg border">
-                <table class="w-full text-left text-sm">
-                  <thead class="bg-muted/50 text-muted-foreground">
-                    <tr>
-                      <th class="px-4 py-2 font-medium">Prop</th>
-                      <th class="px-4 py-2 font-medium">Type</th>
-                      <th class="px-4 py-2 font-medium">Default</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+              <div class="rounded-lg border">
+                <Table>
+                  <TableHeader class="bg-muted/50">
+                    <TableRow class="hover:bg-transparent">
+                      <TableHead class="text-muted-foreground px-4">Prop</TableHead>
+                      <TableHead class="text-muted-foreground px-4">Type</TableHead>
+                      <TableHead class="text-muted-foreground px-4">Default</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     <For each={part.props}>
                       {(p) => (
-                        <tr class="border-t align-top">
-                          <td class="px-4 py-3">
+                        <TableRow class="align-top hover:bg-transparent">
+                          <TableCell class="px-4 py-3 whitespace-normal">
                             <Mono class="text-foreground">{p.name}</Mono>
                             <Show when={p.required}>
                               <span class="text-destructive ml-1" title="Required">*</span>
                             </Show>
                             <p class="text-muted-foreground mt-1.5 min-w-[12rem] leading-6">{p.description}</p>
-                          </td>
-                          <td class="px-4 py-3">
+                          </TableCell>
+                          <TableCell class="px-4 py-3 whitespace-normal">
                             <Mono>{p.type}</Mono>
-                          </td>
-                          <td class="text-muted-foreground px-4 py-3">
+                          </TableCell>
+                          <TableCell class="text-muted-foreground px-4 py-3 whitespace-normal">
                             {p.default ? <Mono>{p.default}</Mono> : "—"}
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       )}
                     </For>
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             </Show>
 
             <Show when={(part.dataAttributes ?? []).length > 0}>
-              <div class="overflow-x-auto rounded-lg border">
-                <table class="w-full text-left text-sm">
-                  <thead class="bg-muted/50 text-muted-foreground">
-                    <tr>
-                      <th class="px-4 py-2 font-medium">Data attribute</th>
-                      <th class="px-4 py-2 font-medium">Values</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+              <div class="rounded-lg border">
+                <Table>
+                  <TableHeader class="bg-muted/50">
+                    <TableRow class="hover:bg-transparent">
+                      <TableHead class="text-muted-foreground px-4">Data attribute</TableHead>
+                      <TableHead class="text-muted-foreground px-4">Values</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     <For each={part.dataAttributes}>
                       {(a) => (
-                        <tr class="border-t align-top">
-                          <td class="px-4 py-3">
+                        <TableRow class="align-top hover:bg-transparent">
+                          <TableCell class="px-4 py-3 whitespace-normal">
                             <Mono class="text-foreground">{a.name}</Mono>
-                          </td>
-                          <td class="text-muted-foreground px-4 py-3">{a.value}</td>
-                        </tr>
+                          </TableCell>
+                          <TableCell class="text-muted-foreground px-4 py-3 whitespace-normal">{a.value}</TableCell>
+                        </TableRow>
                       )}
                     </For>
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             </Show>
           </div>

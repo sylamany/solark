@@ -1,8 +1,20 @@
-import { createSignal, For, onCleanup, onMount } from "solid-js"
+import { createEffect, For, on, Show } from "solid-js"
 
-import { cn } from "@/registry/default/lib/utils"
-import { docs } from "../lib/docs"
+import { ScrollArea } from "@/registry/default/ui/scroll-area"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from "@/registry/default/ui/sidebar"
+import { docGroups } from "../lib/docs"
 import { href, path } from "../lib/router"
+import { LogoLockup } from "./logo"
 
 export const GETTING_STARTED = [
   { title: "Introduction", to: "/docs" },
@@ -12,54 +24,89 @@ export const GETTING_STARTED = [
   { title: "Porting from shadcn", to: "/docs/porting" },
 ]
 
-function Link(props: { to: string; title: string }) {
+function NavGroup(props: { title: string; links: { title: string; to: string }[] }) {
   return (
-    <a
-      href={href(props.to)}
-      class={cn(
-        "hover:bg-accent hover:text-accent-foreground block rounded-md px-2 py-1.5 text-sm transition-colors",
-        path() === props.to ? "bg-accent text-accent-foreground font-medium" : "text-muted-foreground"
-      )}
-    >
-      {props.title}
-    </a>
+    <SidebarGroup class="py-1">
+      <SidebarGroupLabel class="text-foreground font-semibold">{props.title}</SidebarGroupLabel>
+      <SidebarMenu class="gap-0.5">
+        <For each={props.links}>
+          {(l) => (
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                isActive={path() === l.to}
+                class="text-muted-foreground data-[active=true]:text-accent-foreground"
+                asChild={(p) => (
+                  <a {...p()} href={href(l.to)} aria-current={path() === l.to ? "page" : undefined}>
+                    <span>{l.title}</span>
+                  </a>
+                )}
+              />
+            </SidebarMenuItem>
+          )}
+        </For>
+      </SidebarMenu>
+    </SidebarGroup>
   )
 }
 
-export function Sidebar() {
-  // True while part of the list is out of view below; shows the bottom fade.
-  const [more, setMore] = createSignal(false)
-  let list!: HTMLDivElement
-  const update = () => setMore(list.scrollTop + list.clientHeight < list.scrollHeight - 1)
-  onMount(() => {
-    update()
-    // Fires when the window resizes.
-    const observer = new ResizeObserver(update)
-    observer.observe(list)
-    onCleanup(() => observer.disconnect())
-  })
-
+/** Every docs link: guides, then the components grouped by category. */
+function DocsNav(props: { home?: boolean }) {
   return (
-    // Fixed to the window, beside the content column (whose footer stays out from under it).
-    // The outer div keeps the column's space; with no `left`, the fixed aside stays where it
-    // sits in the layout horizontally.
+    <nav aria-label="Docs">
+      <Show when={props.home}>
+        <NavGroup title="solark" links={[{ title: "Home", to: "/" }]} />
+      </Show>
+      <NavGroup title="Getting Started" links={GETTING_STARTED} />
+      <For each={docGroups}>
+        {(g) => (
+          <NavGroup
+            title={g.title}
+            links={g.items.map((d) => ({ title: d.title, to: `/docs/components/${d.name}` }))}
+          />
+        )}
+      </For>
+    </nav>
+  )
+}
+
+/**
+ * Desktop: a static solark Sidebar in a column fixed under the header (no `left`, so it stays
+ * beside the centred content column), scrolled by solark's ScrollArea. Below the md breakpoint
+ * the same navigation renders in the Sidebar's Sheet instead (see MobileSidebar).
+ */
+export function DocsSidebar() {
+  return (
     <div class="hidden w-60 shrink-0 md:block">
       <aside class="fixed top-14 bottom-0 w-60 border-r">
-        <div ref={list} onScroll={update} class="sidebar-scroll h-full overflow-y-auto py-6 pr-4">
-          <h4 class="mb-1 px-2 text-sm font-semibold">Getting Started</h4>
-          <For each={GETTING_STARTED}>{(l) => <Link {...l} />}</For>
-          <h4 class="mt-6 mb-1 px-2 text-sm font-semibold">Components</h4>
-          <For each={docs}>{(d) => <Link to={`/docs/components/${d.name}`} title={d.title} />}</For>
-        </div>
-        {/* Fade over the cut-off edge so it's clear the list continues (stops short of the scrollbar). */}
-        <div
-          aria-hidden="true"
-          class={cn(
-            "from-background pointer-events-none absolute bottom-0 left-0 right-3 h-16 bg-linear-to-t to-transparent transition-opacity duration-200",
-            more() ? "opacity-100" : "opacity-0"
-          )}
-        />
+        <Sidebar collapsible="none" class="h-full w-full bg-transparent">
+          <ScrollArea class="h-full">
+            <div class="-ml-2 py-4 pr-3">
+              <DocsNav />
+            </div>
+          </ScrollArea>
+        </Sidebar>
       </aside>
     </div>
+  )
+}
+
+/** Small screens only: the Sidebar's Sheet, opened by the SidebarTrigger in the header. */
+export function MobileSidebar() {
+  const { isMobile, setOpenMobile } = useSidebar()
+  // Close the sheet once a link changes the page.
+  createEffect(on(path, () => setOpenMobile(false), { defer: true }))
+  return (
+    <Show when={isMobile()}>
+      <Sidebar>
+        <SidebarHeader class="h-14 shrink-0 justify-center border-b px-4">
+          <a href={href("/")} aria-label="solark home">
+            <LogoLockup class="text-foreground h-6 w-auto" />
+          </a>
+        </SidebarHeader>
+        <SidebarContent class="py-2">
+          <DocsNav home />
+        </SidebarContent>
+      </Sidebar>
+    </Show>
   )
 }

@@ -4,11 +4,11 @@ import { For } from "solid-js"
 import { cn } from "@/registry/default/lib/utils"
 import { Button, buttonVariants } from "@/registry/default/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/default/ui/popover"
+import { SidebarTrigger } from "@/registry/default/ui/sidebar"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/registry/default/ui/tooltip"
 import { href, path } from "../lib/router"
 import { baseColor, baseColors, mode, setBaseColor, setMode, themeSwatch } from "../lib/theme"
 import { LogoLockup } from "./logo"
-import { MobileNav } from "./mobile-nav"
 import { SearchDialog } from "./search-dialog"
 
 const NAV = [
@@ -83,7 +83,7 @@ export function SiteHeader() {
   return (
     <header class="bg-background/90 sticky top-0 z-40 w-full border-b backdrop-blur">
       <div class="mx-auto flex h-14 max-w-screen-2xl items-center gap-2 px-4 md:gap-6 md:px-8">
-        <MobileNav />
+        <SidebarTrigger aria-label="Open menu" class="-ml-1 size-9 md:hidden [&_svg]:size-5" />
         <a href={href("/")} class="flex items-center" aria-label="solark home">
           <LogoLockup class="text-foreground h-6 w-auto" />
         </a>

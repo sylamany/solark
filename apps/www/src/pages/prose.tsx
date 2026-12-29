@@ -20,8 +20,12 @@ export function H2(props: ParentProps<{ id?: string }>) {
   )
 }
 
-export function H3(props: ParentProps) {
-  return <h3 class="mt-8 scroll-m-20 text-lg font-semibold tracking-tight">{props.children}</h3>
+export function H3(props: ParentProps<{ id?: string }>) {
+  return (
+    <h3 id={props.id} class="mt-8 scroll-m-20 text-lg font-semibold tracking-tight">
+      {props.children}
+    </h3>
+  )
 }
 
 export function P(props: ParentProps<{ class?: string }>) {

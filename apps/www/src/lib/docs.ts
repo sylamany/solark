@@ -117,6 +117,47 @@ export const docs: DocItem[] = ui_items.map((item) => {
   }
 })
 
+/**
+ * Sidebar groups, in display order. A component missing from every group lands in "Other", so a
+ * new component never disappears from the navigation (add it to a group when you add it).
+ */
+const CATEGORIES: { title: string; names: string[] }[] = [
+  {
+    title: "Forms",
+    names: [
+      "button", "checkbox", "color-picker", "combobox", "date-picker", "input", "label",
+      "radio-group", "select", "signature-pad", "slider", "switch", "textarea",
+    ],
+  },
+  { title: "Overlays", names: ["dialog", "floating-panel", "menu", "popover", "sheet", "tooltip"] },
+  { title: "Navigation", names: ["navigation-menu", "pagination", "sidebar", "tabs"] },
+  { title: "Data display", names: ["avatar", "badge", "card", "qr-code", "table"] },
+  { title: "Feedback", names: ["progress", "toast"] },
+  { title: "Layout", names: ["accordion", "scroll-area", "separator"] },
+]
+
+export interface DocGroup {
+  title: string
+  items: DocItem[]
+}
+
+export const docGroups: DocGroup[] = (() => {
+  const groups = CATEGORIES.map((c) => ({
+    title: c.title,
+    items: docs.filter((d) => c.names.includes(d.name)).sort((a, b) => a.title.localeCompare(b.title)),
+  }))
+  const grouped = new Set(CATEGORIES.flatMap((c) => c.names))
+  const other = docs.filter((d) => !grouped.has(d.name))
+  return [...groups, ...(other.length ? [{ title: "Other", items: other }] : [])].filter((g) => g.items.length)
+})()
+
+/** Components in sidebar order; previous/next links follow it. */
+export const orderedDocs: DocItem[] = docGroups.flatMap((g) => g.items)
+
+export function groupOf(name: string) {
+  return docGroups.find((g) => g.items.some((d) => d.name === name))?.title
+}
+
 export function findDoc(name: string) {
   return docs.find((d) => d.name === name)
 }
